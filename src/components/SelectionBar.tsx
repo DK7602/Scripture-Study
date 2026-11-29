@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { versionInfo } from '../lib/data'
 import { locString } from '../lib/refs'
 import { deleteItem, getState, newId, saveItem, setState, useStore } from '../lib/store'
@@ -15,9 +15,17 @@ export function SelectionBar() {
   const labels = useStore((s) => s.labels)
   const loc = useStore((s) => s.loc)
   const highlights = useStore((s) => s.highlights)
+  const tab = useStore((s) => s.tab)
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ left: 0, top: 0 })
   const [copied, setCopied] = useState(false)
+
+  // another page, book or chapter: the verses chosen are no longer on screen, so the bar goes
+  useEffect(() => {
+    if (!getState().selection) return
+    window.getSelection()?.removeAllRanges()
+    setState({ selection: null })
+  }, [tab, loc.book, loc.chapter])
 
   useLayoutEffect(() => {
     if (!sel || !ref.current) return
@@ -79,7 +87,8 @@ export function SelectionBar() {
     const text = sel.words
       ? sel.words.text
       : verses.map((v) => `${v} ${plainText(res.verses[v - 1] ?? '')}`).join(' ')
-    const out = `${text}\n— ${refLabel} (${getState().settings.version})`
+    // the reference first, then the passage: "Ephesians 2:1–13 (CSB)"
+    const out = `${refLabel} (${getState().settings.version})\n${text}`
     try {
       await navigator.clipboard.writeText(out)
       setCopied(true)
