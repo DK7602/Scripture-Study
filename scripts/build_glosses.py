@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Modern English glosses of the Hebrew and Greek words, for finding them in translations that don't carry Strong's
-numbers (CSB, NIV, NKJV, NASB, BSB, WEB, ASV).
+numbers (CSB, NKJV, NASB, ESV, BSB, WEB, ASV).
 
 The app matches each word of such a translation to the Strong's numbers in the same verse of the KJV (align.ts), at
 first by the English the KJV uses for them (strongs/words.json). Where a translation chooses other words ("Shepherd

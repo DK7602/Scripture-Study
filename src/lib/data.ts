@@ -62,7 +62,6 @@ export const LICENSED_VERSIONS: VersionInfo[] = [
   { id: 'ESV', name: 'English Standard Version', licensed: 'esv' },
   { id: 'NASB', name: 'New American Standard Bible', licensed: 'apibible' },
   { id: 'CSB', name: 'Christian Standard Bible', licensed: 'apibible' },
-  { id: 'NIV', name: 'New International Version', licensed: 'apibible' },
 ]
 
 let versionList: VersionInfo[] = []

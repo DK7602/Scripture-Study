@@ -1,5 +1,5 @@
 /**
- * Strong's numbers for versions that don't carry them (CSB, NIV, NKJV, BSB, WEB, ASV…).
+ * Strong's numbers for versions that don't carry them (CSB, NKJV, NASB, ESV, BSB, WEB, ASV).
  *
  * The KJV is tagged word-by-word with Strong's numbers. For another translation we take the
  * Strong's numbers that occur in the same KJV verse, and match each word against the English

@@ -766,7 +766,7 @@ function LicensedNotice({ version }: { version: string }) {
             A key typed into Settings stays on the device it was typed on: signing in brings your notes, highlights and settings, but not your
             keys. To read the {version} on every device you sign in on, share your key once with your own server: on the device where the{' '}
             {version} works (your phone), open Settings → <b>Sync across devices</b> → <b>Share the keys already on this phone</b>. Or paste
-            the key under <b>Share CSB, NIV, NKJV, NASB or ESV</b> in Settings here.
+            the key under <b>Share CSB, NKJV, NASB or ESV</b> in Settings here.
           </p>
           <p className="small">
             Shared translations can be read by everyone who opens the app, unless you switch that off there: then only you and the people you

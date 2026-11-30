@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { loadBooks, loadVersions } from './lib/data'
-import { initUserData, setState, setTab, useStore } from './lib/store'
+import { loadBooks, loadVersions, versionInfo, versions } from './lib/data'
+import { initUserData, setState, setTab, updateSettings, useStore } from './lib/store'
 import type { Tab } from './lib/types'
 import { TopBar } from './components/TopBar'
 import { BookSidebar } from './components/BookSidebar'
@@ -87,6 +87,11 @@ export function App() {
       })
       .catch((e) => setError(String(e)))
   }, [])
+
+  // a version no longer offered (the NIV, chosen before it was taken out, or arriving from another device): the KJV
+  useEffect(() => {
+    if (versions().length && !versionInfo(settings.version)) updateSettings({ version: 'KJV' })
+  }, [settings.version, ready])
 
   useEffect(() => {
     const r = document.documentElement

@@ -210,7 +210,7 @@ function LicensedKeys() {
   return (
     <>
       <div className="section-title" style={{ marginTop: 22 }}>
-        <Icon name="book" /> NKJV, ESV, NASB, CSB & NIV
+        <Icon name="book" /> NKJV, ESV, NASB & CSB
       </div>
       <p className="small subtle" style={{ marginTop: 0 }}>
         These translations are copyrighted, so they are read live from their publishers’ services with your own free key and never stored on

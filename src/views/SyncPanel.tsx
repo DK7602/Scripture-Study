@@ -108,7 +108,7 @@ function MemberTranslations() {
   )
 }
 
-const LICENSED = ['CSB', 'NKJV', 'NASB', 'NIV']
+const LICENSED = ['CSB', 'NKJV', 'NASB']
 
 /** Owner: paste the API.Bible key once; everyone who opens the app (or, if chosen, signed-in members) can read them. */
 function SharedTranslations() {
@@ -177,7 +177,7 @@ function SharedTranslations() {
   }
   return (
     <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--rule)' }}>
-      <div className="small" style={{ fontWeight: 600 }}>Share CSB, NIV, NKJV, NASB or ESV</div>
+      <div className="small" style={{ fontWeight: 600 }}>Share CSB, NKJV, NASB or ESV</div>
       <div className="small subtle" style={{ marginBottom: 6 }}>
         Paste your API.Bible key once. It stays on your Cloudflare server (never on anyone’s phone). Chapters are kept for 25 days, so everyone
         shares your free monthly allowance, and a monthly cap keeps it inside the free plan.

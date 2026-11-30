@@ -4,7 +4,7 @@ import { reportFums, sharedVersions } from './shared'
 
 /**
  * Chapter text for any version. Public-domain versions ship with the app; licensed versions
- * (ESV, NKJV, NASB, CSB, NIV) are fetched live with the reader's own API key and are kept in
+ * (ESV, NKJV, NASB, CSB) are fetched live with the reader's own API key and are kept in
  * memory only, as their licences require.
  */
 export interface ChapterResult {

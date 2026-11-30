@@ -254,7 +254,7 @@ const LIC = {
   monthLive: 4500, // live API.Bible calls per month for the whole group (free plan: 5,000)
   dayLivePerUser: 120, // live calls per person per day (cached chapters don't count)
 }
-const LIC_VERSIONS = ['NKJV', 'NASB', 'CSB', 'NIV']
+const LIC_VERSIONS = ['NKJV', 'NASB', 'CSB']
 const ABIBLE = 'https://rest.api.bible/v1'
 
 async function cfg(db: D1, k: string): Promise<string | null> {
