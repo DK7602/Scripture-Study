@@ -31,7 +31,8 @@ export function chapterText(version: string, bookId: string, chapter: number): P
 
 async function load(version: string, bookId: string, chapter: number): Promise<ChapterResult> {
   const info = versionInfo(version)
-  if (!info?.licensed) {
+  if (!info) return { verses: [], error: `The ${version} is not offered.` } // (one taken out; the app turns to the KJV)
+  if (!info.licensed) {
     const b = await bibleBook(version, bookId)
     const notes: Record<string, string[]> = {}
     if (b.n) for (const [k, v] of Object.entries(b.n)) if (k.startsWith(chapter + ':')) notes[k.split(':')[1]] = v

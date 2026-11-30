@@ -37,7 +37,26 @@ export function Popups() {
       return <InfoPopup {...popup} onBack={back} />
     case 'xrefs':
       return <XrefsPopup {...popup} onBack={back} />
+    case 'chapters':
+      return <ChaptersPopup {...popup} />
   }
+}
+
+/** The chapters of a book, from its "CHAPTER 2" on the page. */
+function ChaptersPopup(p: { book: string; x: number; y: number }) {
+  const loc = useStore((s) => s.loc)
+  const b = book(p.book)
+  return (
+    <Popover x={p.x} y={p.y} title={`${b.name} — chapters`} onClose={closeAllPopups}>
+      <div className="chap-grid pick">
+        {b.v.map((_, i) => (
+          <button key={i} aria-current={p.book === loc.book && loc.chapter === i + 1} onClick={() => go({ book: p.book, chapter: i + 1, verse: 1 })}>
+            {i + 1}
+          </button>
+        ))}
+      </div>
+    </Popover>
+  )
 }
 
 function InfoPopup(p: { title: string; text: string; x: number; y: number; onBack?: () => void }) {

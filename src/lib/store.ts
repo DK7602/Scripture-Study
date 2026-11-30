@@ -11,6 +11,7 @@ export type Popup =
   | { kind: 'helps'; book: string; chapter: number; verse: number; x: number; y: number }
   | { kind: 'info'; title: string; text: string; x: number; y: number }
   | { kind: 'xrefs'; book: string; chapter: number; verse: number; refs: string[]; title?: string; x: number; y: number }
+  | { kind: 'chapters'; book: string; x: number; y: number }
 
 export interface Selection {
   verses: number[] // selected verse numbers (tap on verse number)
@@ -34,6 +35,7 @@ export interface State {
   popup: Popup | null
   popupStack: Popup[]
   selection: Selection | null
+  bookMenu: boolean // the Books of the Bible menu (a drawer), opened from the bottom bar or the book's name on the page
   sidebar: boolean
   panel: boolean
   editor: { kind: 'note'; note: Partial<Note> } | { kind: 'journal'; entry: Partial<JournalEntry> } | null
@@ -117,6 +119,7 @@ let state: State = {
   popup: null,
   popupStack: [],
   selection: null,
+  bookMenu: false,
   sidebar: true,
   panel: true,
   editor: null,

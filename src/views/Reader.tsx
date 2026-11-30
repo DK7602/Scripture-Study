@@ -30,34 +30,48 @@ function ReaderToolbar({ onBooks }: { onBooks: () => void }) {
   const audio = { open: useAudioField('open') }
   const scroll = useAutoScroll()
   const shared = useSyncExternalStore(onShared, sharedVersions) // the owner's shared translations lose their "(key)"
-  const b = book(loc.book)
   const label = labels.find((l) => l.id === hlLabel) ?? labels[0]
   const showNames = true
+  // on a phone the bar's four controls sit side by side: where they would not fit (a narrow phone, large app text),
+  // the icons go, then the text is set a little smaller
+  const barRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = barRef.current
+    if (!el) return
+    const fit = () => {
+      el.dataset.fit = ''
+      if (el.scrollWidth > el.clientWidth + 1) el.dataset.fit = 'tight'
+      if (el.scrollWidth > el.clientWidth + 1) el.dataset.fit = 'tighter'
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [settings.version, settings.uiSize, settings.namesOfGod, shared])
+  // a licensed version without a key here (nor shared by the owner) says so
+  const versionLabel = (id: string) => {
+    const v = versionInfo(id)
+    const needsKey =
+      v?.licensed && !shared.includes(id) && !(v.licensed === 'apibible' && settings.apiBibleKey && settings.apiBibleIds[id]) && !(v.licensed === 'esv' && settings.esvKey)
+    return needsKey ? `${id} (key)` : id
+  }
 
   return (
-    <div className="reader-toolbar">
+    <div className="reader-toolbar" ref={barRef}>
       <button className="icon-btn hide-phone" title="Books of the Bible" onClick={onBooks}>
         <Icon name="book" />
       </button>
-      <select className="select" aria-label="Book" value={loc.book} onChange={(e) => go({ book: e.target.value, chapter: 1 })}>
-        {books().map((x) => (
-          <option key={x.id} value={x.id}>
-            {x.name}
-          </option>
-        ))}
-      </select>
-      <select className="select" aria-label="Chapter" value={loc.chapter} onChange={(e) => go({ chapter: +e.target.value })}>
-        {b.v.map((_, i) => (
-          <option key={i} value={i + 1}>
-            {b.v.length > 1 ? `Chapter ${i + 1}` : 'Chapter 1'}
-          </option>
-        ))}
-      </select>
-      <select className="select" aria-label="Bible version" value={settings.version} onChange={(e) => updateSettings({ version: e.target.value })}>
+      <select
+        className="select version-select"
+        aria-label="Bible version"
+        value={settings.version}
+        onChange={(e) => updateSettings({ version: e.target.value })}
+        // as wide as the version shown ("BSB"), not the longest in the list ("NKJV (key)")
+        style={{ width: `calc(${versionLabel(settings.version).length * 0.7}em + 38px)` }}
+      >
         {versions().map((v) => (
           <option key={v.id} value={v.id} title={v.name}>
-            {v.id}
-            {v.licensed && !shared.includes(v.id) && !(v.licensed === 'apibible' && settings.apiBibleKey && settings.apiBibleIds[v.id]) && !(v.licensed === 'esv' && settings.esvKey) ? ' (key)' : ''}
+            {versionLabel(v.id)}
           </option>
         ))}
       </select>
@@ -709,12 +723,29 @@ function BibleReader() {
     <div className={`page-scroll${settings.strongsUnderline ? ' underline' : ''}`} ref={scrollRef}>
       <article className="page">
         <header>
+          {/* the book's name opens the Books of the Bible (then its chapters); the chapter, the chapters */}
           <div className="book-title">
-            {pre && <div className="pre">{pre}</div>}
-            <div className="name">{name}</div>
+            <button className="title-btn" onClick={() => setState({ bookMenu: true })} aria-label={`${b.name}: choose another book`}>
+              {pre && <span className="pre">{pre}</span>}
+              <span className="name">
+                {name}
+                <span className="title-caret"><Icon name="down" size={16} stroke={2.4} /></span>
+              </span>
+            </button>
             <Ornament />
           </div>
-          <h2 className="chapter-title">{b.id === 'PSA' ? 'PSALM' : 'CHAPTER'} {loc.chapter}</h2>
+          <h2 className="chapter-title">
+            {b.v.length > 1 ? (
+              <button className="title-btn" onClick={(e) => openPopup({ kind: 'chapters', book: loc.book, ...popAt(e) })} aria-label={`Chapter ${loc.chapter}: choose another chapter`}>
+                {b.id === 'PSA' ? 'PSALM' : 'CHAPTER'} {loc.chapter}
+                <span className="title-caret"><Icon name="down" size={14} stroke={2.4} /></span>
+              </button>
+            ) : (
+              <>
+                {b.id === 'PSA' ? 'PSALM' : 'CHAPTER'} {loc.chapter}
+              </>
+            )}
+          </h2>
           {(chapterHelps.length > 0 || noteVerses.get(0) || journalVerses.get(0)) && chips ? (
             <div className="chapter-tools">
               {chapterHelps.length > 0 && (

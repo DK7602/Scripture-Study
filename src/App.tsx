@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { loadBooks, loadVersions, versionInfo, versions } from './lib/data'
-import { initUserData, setState, setTab, updateSettings, useStore } from './lib/store'
+import { getState, initUserData, setState, setTab, updateSettings, useStore } from './lib/store'
 import type { Tab } from './lib/types'
 import { TopBar } from './components/TopBar'
 import { BookSidebar } from './components/BookSidebar'
@@ -71,7 +71,8 @@ export function App() {
   const panel = useStore((s) => s.panel)
   const sidebar = useStore((s) => s.sidebar)
   const loc = useStore((s) => s.loc)
-  const [drawer, setDrawer] = useState(false)
+  const drawer = useStore((s) => s.bookMenu)
+  const setDrawer = (on: boolean) => setState({ bookMenu: on })
   const [error, setError] = useState('')
   const width = useWidth()
   const wide = width >= 900
@@ -80,6 +81,7 @@ export function App() {
   useEffect(() => {
     Promise.all([loadBooks(), loadVersions(), initUserData()])
       .then(() => {
+        if (!versionInfo(getState().settings.version)) updateSettings({ version: 'KJV' }) // (see below), before the page opens
         setState({ ready: true })
         void trimCoveredHighlights() // once: older highlights trimmed to the one colour each verse showed
         startSync()

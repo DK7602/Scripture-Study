@@ -341,6 +341,18 @@ a { color: var(--accent); }
 .ornament { display: block; margin: 8px auto 4px; color: var(--gold); }
 .chapter-title { text-align: center; font-family: var(--display); letter-spacing: 0.16em; font-size: 1.08em; margin: 10px 0 18px 40px; color: var(--ink); }
 .chapter-tools { display: flex; justify-content: center; gap: 6px; margin: -10px 0 14px 40px; }
+/* the book's name and the chapter, as buttons: the Books of the Bible menu, the chapters */
+.title-btn {
+  font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: 2px 8px;
+  border-radius: 8px; cursor: pointer; display: inline-block;
+}
+.title-btn:hover { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
+.title-btn:active { background: color-mix(in srgb, var(--accent-soft) 80%, transparent); }
+.book-title .title-btn .pre, .book-title .title-btn .name { display: block; }
+.title-caret { display: inline-flex; vertical-align: middle; margin-left: 0.18em; color: var(--gold); opacity: 0.85; }
+.book-title .title-caret { vertical-align: 0.35em; margin-left: 0.1em; }
+.chap-grid.pick { padding: 2px 0 4px; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.chap-grid.pick button { padding: 9px 0; font-size: calc(15px * var(--ui)); }
 .psalm-title { font-style: italic; text-align: center; color: var(--ink-soft); margin: -6px 0 14px 40px; font-size: 0.92em; }
 
 .verses { position: relative; }
@@ -730,8 +742,16 @@ table.chart th { font-family: var(--serif); font-size: calc(15.5px * var(--ui));
   .reader-toolbar::-webkit-scrollbar { display: none; }
   .reader-toolbar > * { flex: none; }
   .reader-toolbar .select { font-size: calc(15.5px * var(--ui)); padding: 6px 26px 6px 9px; }
+  /* the version, Listen, Scroll and Names side by side, without scrolling */
+  .reader-toolbar { justify-content: space-between; }
+  .reader-toolbar .tool-btn { padding: 6px 8px; gap: 4px; font-size: calc(15px * var(--ui)); }
+  .reader-toolbar .toggle { gap: 6px; padding: 4px 2px; font-size: calc(15px * var(--ui)); }
+  .reader-toolbar .version-select { font-size: calc(15px * var(--ui)); padding-right: 24px; background-position: right 8px center; }
   .hide-phone { display: none !important; }
 }
+/* the bar measures itself (ReaderToolbar): too narrow for the four, the icons go, then the text steps down */
+.reader-toolbar[data-fit='tight'] .tool-btn svg, .reader-toolbar[data-fit='tighter'] .tool-btn svg { display: none; }
+.reader-toolbar[data-fit='tighter'] :is(.tool-btn, .toggle, .version-select) { font-size: calc(13.5px * var(--ui)); }
 @media (min-width: 900px) {
   .show-phone { display: none !important; }
 }
