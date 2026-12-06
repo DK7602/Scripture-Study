@@ -1162,6 +1162,14 @@ input[type='range'], input[type='checkbox'], input[type='radio'] { accent-color:
 .sn-text { margin-top: 4px; font-family: var(--serif); font-size: calc(17px * var(--ui)); line-height: 1.5; resize: none; overflow: hidden; min-height: 64px; }
 .sn-add { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--rule); }
 .sn-template { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+/* saving a template: sections and colours only, or with the titles; each as new notes will begin */
+.sn-save { display: grid; gap: 10px; margin-top: 10px; }
+.sn-save-opt { display: grid; gap: 6px; justify-items: start; border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; background: var(--panel); }
+.sn-save-opt > b { font-family: var(--serif); font-size: calc(17px * var(--ui)); }
+.sn-preview { display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: var(--sans); font-weight: 600; font-size: calc(12.5px * var(--ui)); letter-spacing: 0.02em; margin: 2px 0 4px; }
+.sn-preview span { display: inline-flex; align-items: center; gap: 5px; }
+.sn-preview span.blank { font-style: italic; font-weight: 400; color: var(--ink-faint); letter-spacing: 0; }
+.sn-preview .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
 
 /* the gear in the phone's top bar while Settings is open */
 .topbar .icon-btn[aria-pressed='true'] { background: rgba(255, 236, 190, 0.14); color: inherit; box-shadow: inset 0 0 0 1px rgba(232, 200, 130, 0.5); }

@@ -9,6 +9,7 @@ import {
   COLORS,
   DAY_NAMES,
   DEFAULT_SERMON_TEMPLATE,
+  templateWithoutTitles,
   WEEKLY_ID,
   ANSWERED_ID,
   daysLabel,
@@ -1198,6 +1199,7 @@ function SermonEditor({ initial, onClose }: { initial: SermonNote; onClose: () =
   const [focusId, setFocusId] = useState<{ id: string; part: 'title' | 'text' } | null>(null)
   const [palette, setPalette] = useState<string | null>(null)
   const [msg, setMsg] = useState('')
+  const [saving, setSaving] = useState(false) // choosing what a new template keeps
   const dark = useStore((s) => s.settings.mode === 'dark')
   const hasTemplate = useStore((s) => !!s.settings.sermonTemplate?.length)
   const pending = useRef<SermonNote | null>(null)
@@ -1360,13 +1362,7 @@ function SermonEditor({ initial, onClose }: { initial: SermonNote; onClose: () =
         </div>
       </div>
       <div className="sn-template">
-        <button
-          className="btn small"
-          onClick={() => {
-            updateSettings({ sermonTemplate: n.sections.map(({ title, color, rule }) => ({ title, color, ...(rule ? { rule } : {}) })) })
-            setMsg('Saved: new sermon notes will start with these sections and colours.')
-          }}
-        >
+        <button className="btn small" aria-expanded={saving} onClick={() => setSaving(!saving)}>
           <Icon name="layout" size={15} /> Use these sections for new notes
         </button>
         {hasTemplate && (
@@ -1380,6 +1376,54 @@ function SermonEditor({ initial, onClose }: { initial: SermonNote; onClose: () =
             Back to the original template
           </button>
         )}
+      </div>
+      {saving && (
+        <TemplateChoice
+          sections={n.sections}
+          dark={dark}
+          onSave={(layout, withTitles) => {
+            updateSettings({ sermonTemplate: layout })
+            setSaving(false)
+            setMsg(withTitles ? 'Saved: new sermon notes will start with these sections, colours and titles.' : 'Saved: new sermon notes will start with these sections and colours; write the titles for each sermon.')
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+/** Saving a note's layout for new notes: its sections and colours only (the titles written for each sermon), or with
+ * its titles too; each shown as the new notes will begin. */
+function TemplateChoice({ sections, dark, onSave }: { sections: SermonSection[]; dark: boolean; onSave: (layout: Omit<SermonSection, 'id' | 'text'>[], withTitles: boolean) => void }) {
+  const all: Omit<SermonSection, 'id' | 'text'>[] = sections.map(({ title, color, rule }) => ({ title, color, ...(rule ? { rule } : {}) }))
+  const bare = templateWithoutTitles(all)
+  const preview = (layout: Omit<SermonSection, 'id' | 'text'>[]) => (
+    <div className="sn-preview">
+      {layout.map((s, i) => (
+        <span key={i} className={s.title ? '' : 'blank'} style={{ color: inkColor(s.color, dark) }}>
+          {s.color && <i className="dot" style={{ background: s.color }} />}
+          {s.title ? heading(s.title).replace(/:$/, '') : 'title to write'}
+        </span>
+      ))}
+    </div>
+  )
+  return (
+    <div className="sn-save">
+      <div className="sn-save-opt">
+        <b>Sections and colours</b>
+        <span className="small subtle">The titles change each sermon: numbered points keep their number, the rest are left to write.</span>
+        {preview(bare)}
+        <button className="btn small primary" onClick={() => onSave(bare, false)}>
+          Save sections and colours
+        </button>
+      </div>
+      <div className="sn-save-opt">
+        <b>Sections, colours and titles</b>
+        <span className="small subtle">Every new note starts with these titles too.</span>
+        {preview(all)}
+        <button className="btn small" onClick={() => onSave(all, true)}>
+          Save with the titles
+        </button>
       </div>
     </div>
   )

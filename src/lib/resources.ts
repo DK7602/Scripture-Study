@@ -85,6 +85,24 @@ export function emptyDay(date: string): PrayerDay {
   return { id: `day-${date}`, date, items: [], verses: [], created: now, updated: now }
 }
 
+/**
+ * A note's sections as a template without this sermon's own titles: a numbered point keeps its number only
+ * ("1) Jesus is our peace" -> "1)"); a title of the original template ("Application", "Bible passage") or one used
+ * more than once in the note stays; any other is left blank, to be written for each sermon.
+ */
+export function templateWithoutTitles(sections: Omit<SermonSection, 'id' | 'text'>[]): Omit<SermonSection, 'id' | 'text'>[] {
+  const key = (t: string) => t.trim().toLowerCase().replace(/[:\s]+$/, '')
+  const standard = new Set(DEFAULT_SERMON_TEMPLATE.map((s) => key(s.title)).filter(Boolean))
+  const count = new Map<string, number>()
+  for (const s of sections) count.set(key(s.title), (count.get(key(s.title)) ?? 0) + 1)
+  return sections.map((s) => {
+    const t = s.title.trim()
+    const num = t.match(/^(\d+\s*[).:]|[ivx]+\s*[).]|[a-z]\s*\))/i)
+    const title = num ? num[1].replace(/\s+/g, '') : standard.has(key(t)) || (key(t) && count.get(key(t))! > 1) ? t : ''
+    return { ...s, title }
+  })
+}
+
 export function newSermonNote(): SermonNote {
   const now = Date.now()
   const layout = getState().settings.sermonTemplate?.length ? getState().settings.sermonTemplate! : DEFAULT_SERMON_TEMPLATE
