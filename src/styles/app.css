@@ -685,7 +685,8 @@ table.chart th { font-family: var(--serif); font-size: calc(15.5px * var(--ui));
 .result { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--rule); background: none; padding: 10px 2px; font-family: var(--serif); font-size: calc(16.5px * var(--ui)); line-height: 1.45; }
 .result:hover { background: var(--panel-2); }
 .result .r { font-weight: 600; margin-right: 8px; }
-.result mark { background: var(--gold-soft); color: inherit; border-radius: 2px; padding: 0 1px; }
+/* a search word found: dark ink on the pale gold, in every theme (in dark mode the page's light text was lost on it) */
+mark, .result mark { background: var(--gold-soft); color: #241a08; border-radius: 2px; padding: 0 1px; }
 .vtag { font-family: var(--sans); font-size: calc(11px * var(--ui)); font-weight: 700; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0 4px; margin-left: 6px; vertical-align: 2px; }
 .topic-body { font-family: var(--serif); font-size: calc(16.5px * var(--ui)); line-height: 1.55; }
 .topic-body a[data-r] { cursor: pointer; }
