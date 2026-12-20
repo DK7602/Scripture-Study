@@ -37,6 +37,21 @@ export function SelectionBar() {
     if (phone) top = window.innerHeight - r.height - 70
     else if (top + r.height > window.innerHeight - 8) top = Math.max(8, sel.y - r.height - 60)
     setPos({ left, top })
+    if (!phone) return
+    // the bar covers the foot of the page: room below the chapter's end (.page, --selbar-space), and the verse chosen
+    // last moved up above the bar, so the last verses of a chapter can be chosen and seen
+    const root = document.documentElement
+    root.style.setProperty('--selbar-space', `${Math.round(window.innerHeight - top + 16)}px`)
+    const v = sel.words ? sel.words.v2 : Math.max(...sel.verses)
+    const row = document.querySelector(`[data-vrow="${v}"]`)
+    const box = row?.closest('.page-scroll') as HTMLElement | null
+    if (row && box) {
+      const over = row.getBoundingClientRect().bottom - (top - 12)
+      if (over > 0) box.scrollBy({ top: over, behavior: 'smooth' })
+    }
+  }, [sel])
+  useEffect(() => {
+    if (!sel) document.documentElement.style.removeProperty('--selbar-space')
   }, [sel])
 
   if (!sel) return null

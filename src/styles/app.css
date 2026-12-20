@@ -310,6 +310,8 @@ a { color: var(--accent); }
    The page
    ============================================================================================ */
 .page-scroll { overflow: auto; min-height: 0; position: relative; scroll-behavior: smooth; }
+/* while the highlight bar is open on a phone, room below the chapter's end to bring its last verses above the bar */
+.page-scroll .page { margin-bottom: max(80px, var(--selbar-space, 0px)); }
 .page {
   max-width: 860px;
   margin: 18px auto 80px;
