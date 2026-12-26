@@ -16,6 +16,13 @@ const COLORS: { id: ThemeColor; label: string; swatch: string }[] = [
   { id: 'purple', label: 'Purple', swatch: '#5a3c7c' },
   { id: 'brown', label: 'Brown', swatch: '#6d4a2c' },
   { id: 'slate', label: 'Slate', swatch: '#47525e' },
+  { id: 'teal', label: 'Teal', swatch: '#1f6b68' },
+  { id: 'navy', label: 'Navy', swatch: '#24365f' },
+  { id: 'olive', label: 'Olive', swatch: '#5a6426' },
+  // lighter: a pale top bar with dark lettering
+  { id: 'sky', label: 'Sky', swatch: 'linear-gradient(180deg, #e3eff9 55%, #3a77b0 55%)' },
+  { id: 'sage', label: 'Sage', swatch: 'linear-gradient(180deg, #e6efe1 55%, #4f7d52 55%)' },
+  { id: 'rose', label: 'Rose', swatch: 'linear-gradient(180deg, #f7e6ea 55%, #a24d61 55%)' },
 ]
 
 const MODES: { id: ThemeMode; label: string; sub: string; bg: string; ink: string; red: string }[] = [

@@ -46,6 +46,13 @@
 :root[data-color='purple'] { --accent: #5a3c7c; --accent-dark: #3f2958; --accent-soft: #e7def2; --chrome: #2f2044; --chrome-2: #3b2955; }
 :root[data-color='brown'] { --accent: #6d4a2c; --accent-dark: #4d331d; --accent-soft: #efe2d3; --chrome: #3a2716; --chrome-2: #4a321d; }
 :root[data-color='slate'] { --accent: #47525e; --accent-dark: #313a43; --accent-soft: #e0e4e8; --chrome: #262d34; --chrome-2: #313a43; }
+:root[data-color='teal'] { --accent: #1f6b68; --accent-dark: #144a48; --accent-soft: #d7ebe9; --chrome: #0f3533; --chrome-2: #17504c; }
+:root[data-color='navy'] { --accent: #2a3d6b; --accent-dark: #1b2a4d; --accent-soft: #dde3f0; --chrome: #121c33; --chrome-2: #1c2a4b; }
+:root[data-color='olive'] { --accent: #5a6426; --accent-dark: #3f461a; --accent-soft: #e8ebd4; --chrome: #2a2f12; --chrome-2: #3a411a; }
+/* lighter: a pale top bar (dark lettering, below) with a mid-tone accent */
+:root[data-color='sky'] { --accent: #3a77b0; --accent-dark: #285a88; --accent-soft: #dceaf6; --chrome: #cfe2f3; --chrome-2: #e6f1fa; --chrome-ink: #1f2a36; }
+:root[data-color='sage'] { --accent: #4f7d52; --accent-dark: #3a5f3d; --accent-soft: #e1ecdc; --chrome: #d3e2cc; --chrome-2: #e8f0e3; --chrome-ink: #1f2a1f; }
+:root[data-color='rose'] { --accent: #a24d61; --accent-dark: #7d3546; --accent-soft: #f4e1e6; --chrome: #ecd3d9; --chrome-2: #f8e8ec; --chrome-ink: #36202a; }
 
 :root[data-mode='sepia'] {
   --page: #e9d4a4;
@@ -119,6 +126,13 @@
 :root[data-mode='dark'][data-color='purple'] { --accent: #b296d6; --accent-soft: #30283b; }
 :root[data-mode='dark'][data-color='brown'] { --accent: #cf9f6f; --accent-soft: #352a20; }
 :root[data-mode='dark'][data-color='slate'] { --accent: #9fb0c0; --accent-soft: #2a3036; }
+:root[data-mode='dark'][data-color='teal'] { --accent: #5fb3ad; --accent-soft: #1f3534; }
+:root[data-mode='dark'][data-color='navy'] { --accent: #8ea6dc; --accent-soft: #232b40; }
+:root[data-mode='dark'][data-color='olive'] { --accent: #b3bf72; --accent-soft: #2e321e; }
+/* the lighter colours at night: a dark tint of the same colour for the top bar */
+:root[data-mode='dark'][data-color='sky'] { --accent: #7fb2e0; --accent-soft: #22303e; --chrome: #17222e; --chrome-2: #22313f; --chrome-ink: #f3e6c3; }
+:root[data-mode='dark'][data-color='sage'] { --accent: #8fbf8f; --accent-soft: #26322a; --chrome: #18221a; --chrome-2: #243224; --chrome-ink: #f3e6c3; }
+:root[data-mode='dark'][data-color='rose'] { --accent: #e08ea2; --accent-soft: #3a2730; --chrome: #2a1a20; --chrome-2: #3a242c; --chrome-ink: #f3e6c3; }
 
 :root[data-font='sans'] { --reader-font: var(--sans); }
 /* typed letters: wider and taller than the printed serif, so a little smaller to read at the same size */
@@ -1380,3 +1394,24 @@ button.weekly-tag { border: 0; background: none; padding: 0; text-align: left; c
 :root:is([data-mode='white'], [data-mode='ivory']) :is(.book-title .name, .chapter-title) { color: var(--ink); text-shadow: none; }
 :root[data-mode='white'] .ornament { color: #b8973f; }
 :root[data-mode='white'] .refbadge { background: var(--panel-2); border-color: var(--rule); box-shadow: none; }
+
+/* ============================================================================================
+   The lighter colours (Sky, Sage, Rose) in the light themes: a pale top bar, so dark lettering, a bronze title
+   ============================================================================================ */
+:root:not([data-mode='dark']):is([data-color='sky'], [data-color='sage'], [data-color='rose']) .topbar {
+  background: url(/textures/leather.webp), linear-gradient(180deg, var(--chrome-2), var(--chrome) 85%);
+  background-blend-mode: soft-light, normal;
+  border-bottom-color: color-mix(in srgb, var(--chrome) 60%, #000);
+  box-shadow: inset 0 -2px 0 rgba(176, 138, 52, 0.55), 0 2px 5px rgba(0, 0, 0, 0.12);
+}
+:root:not([data-mode='dark']):is([data-color='sky'], [data-color='sage'], [data-color='rose']) .brand {
+  background: linear-gradient(180deg, #a0782e 0%, #6e4c14 55%, #8f6a26 100%);
+  -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.6));
+}
+:root:not([data-mode='dark']):is([data-color='sky'], [data-color='sage'], [data-color='rose']) .tab:not([aria-selected='true']) {
+  color: var(--chrome-ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); opacity: 1;
+}
+:root:not([data-mode='dark']):is([data-color='sky'], [data-color='sage'], [data-color='rose']) .tab:hover { background: rgba(0, 0, 0, 0.05); }
+:root:not([data-mode='dark']):is([data-color='sky'], [data-color='sage'], [data-color='rose']) .topbar .icon-btn { color: var(--chrome-ink); }
+:root:not([data-mode='dark']):is([data-color='sky'], [data-color='sage'], [data-color='rose']) .topbar .icon-btn[aria-pressed='true'] { background: rgba(0, 0, 0, 0.07); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18); }
+:root:not([data-mode='dark']):is([data-color='sky'], [data-color='sage'], [data-color='rose']) .tab + .tab::before { background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.2), transparent); }
