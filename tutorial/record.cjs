@@ -168,9 +168,13 @@ const TAPS = () => {
         })
         await scene('books', async () => {
           await wait(1200)
-          await tap('[aria-label="Books of the Bible"]', 1300)
+          await tap('.book-title .title-btn', 1300) // the book's name on the page: the Books of the Bible
           await tap('.drawer .book-btn:text-is("Romans")', 1300)
-          await tap('.drawer .chap-grid button:text-is("8")', 900)
+          await tap('.drawer .chap-grid button:text-is("8")', 1300)
+          await tap('.chapter-title .title-btn', 1300) // the chapter heading: the book's chapters
+          await tap('.pop .chap-grid button:text-is("12")', 1300)
+          await tap('.chapter-title .title-btn', 1000)
+          await tap('.pop .chap-grid button:text-is("8")', 900)
         })
         await scene('swipe', async () => {
           await wait(1200)
@@ -191,7 +195,11 @@ const TAPS = () => {
           await tap('[aria-label="Text settings"]', 900)
           await tap('.pop button:text-is("A+")', 500)
           await tap('.pop button:text-is("A+")', 900)
-          await tap('.pop button:text-is("Dark")', 1300)
+          await tap('.pop button:text-is("White")', 1000)
+          await tap('.pop button:text-is("Ivory")', 1000)
+          await tap('.pop button:text-is("Dark")', 1200)
+          await tap('.pop button:text-is("Typewriter")', 1500)
+          await tap('.pop button:text-is("Serif")', 600)
           await tap('.pop button:text-is("Light")', 900)
           await tap('.pop button:text-is("A−")', 400)
           await tap('.pop button:text-is("A−")', 700)
@@ -216,13 +224,24 @@ const TAPS = () => {
           await wait(1200)
           await tap('.pop [aria-label="Close"]', 400)
         })
+        await scene('quotes', async () => {
+          // Romans 8:36, "For thy sake we are killed all the day long", from Psalm 44:22
+          await scroller('.vrow')
+          await scrollTo('[data-vrow="36"]', 'center', 1400)
+          await wait(2200)
+          await tap('[data-vrow="36"] .otq-ref', 2200)
+          await tap('.pop [aria-label="Close"]', 500)
+          await scrollTo('[data-vrow="1"]', 'center', 1000)
+        })
         await scene('highlight', async () => {
-          await wait(1000)
+          await wait(800)
           await tap('[aria-label="Select verse 1"]', 900)
           await tap('[aria-label="Select verse 2"]', 900)
           await ringOn('.selbar button:has-text("Copy")')
           await wait(900)
-          await tap('.selbar .swatch >> nth=0', 900)
+          await tap('.selbar .swatch >> nth=0', 1000)
+          await tap('[aria-label="Select verse 2"]', 800) // a second colour on verse 2
+          await tap('.selbar .swatch >> nth=3', 1100)
         })
         await scene('note', async () => {
           await scroller('.vrow')
@@ -379,12 +398,20 @@ const TAPS = () => {
           await type(`${boxes} >> nth=2`, 'We were far off, but have been brought near by the blood of CHRIST.', 32)
           await scrollTo('.sn-add', 'center', 900)
           await tap('.sn-add button:has-text("Point")', 900)
+          await scrollTo('.sn-template', 'center', 900)
+          await tap('.sn-template button:has-text("Use these sections")', 1200)
+          await scrollTo('.sn-save', 'center', 900)
+          await wait(1400)
+          await tap('.sn-save button:has-text("Save sections and colours")', 900)
         })
         await scene('wrap', async () => {
           await p.evaluate(() => document.activeElement?.blur())
           await wait(1000)
           await tap('.mini-player [aria-label="Stop and close the sermon"]', 800)
-          await tap('.topbar [aria-label="Settings"]', 1800)
+          await tap('.topbar [aria-label="Settings"]', 1600)
+          await scrollTo('.colors', 'center', 1000)
+          await tap('.colors .color-btn:has-text("Sky")', 1600)
+          await scrollTo('.tutorials', 'center', 1000)
           await ringOn('.tutorials .tut-pick')
         })
       }

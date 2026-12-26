@@ -3,42 +3,42 @@
   {
    "id": "1-reading",
    "title": "Reading the Bible",
-   "seconds": 59,
-   "video": "1-reading.mp4?v=ada63687",
-   "poster": "1-reading.jpg?v=d307ee45",
-   "captions": "1-reading.vtt?v=1d2ee72d"
+   "seconds": 66,
+   "video": "1-reading.mp4?v=c1e660a1",
+   "poster": "1-reading.jpg?v=80c7d874",
+   "captions": "1-reading.vtt?v=4f0cbceb"
   },
   {
    "id": "2-study",
    "title": "Study tools",
-   "seconds": 76,
-   "video": "2-study.mp4?v=e186b33f",
-   "poster": "2-study.jpg?v=503e3ad2",
-   "captions": "2-study.vtt?v=48457947"
+   "seconds": 90,
+   "video": "2-study.mp4?v=7ec43b92",
+   "poster": "2-study.jpg?v=fcbeea69",
+   "captions": "2-study.vtt?v=09409f22"
   },
   {
    "id": "3-listening",
    "title": "Listening",
-   "seconds": 56,
-   "video": "3-listening.mp4?v=804b1cf6",
-   "poster": "3-listening.jpg?v=e54d2d26",
-   "captions": "3-listening.vtt?v=f673f035"
+   "seconds": 57,
+   "video": "3-listening.mp4?v=bc5ebb2b",
+   "poster": "3-listening.jpg?v=e2f69a50",
+   "captions": "3-listening.vtt?v=d6f5b268"
   },
   {
    "id": "4-prayer",
    "title": "Your prayer list",
    "seconds": 49,
-   "video": "4-prayer.mp4?v=ca99e5a0",
-   "poster": "4-prayer.jpg?v=032586c7",
-   "captions": "4-prayer.vtt?v=45998f36"
+   "video": "4-prayer.mp4?v=007ea811",
+   "poster": "4-prayer.jpg?v=e5b2808d",
+   "captions": "4-prayer.vtt?v=bdd7f0b6"
   },
   {
    "id": "5-sermons",
    "title": "Sermons and sermon notes",
-   "seconds": 51,
-   "video": "5-sermons.mp4?v=043c2b55",
-   "poster": "5-sermons.jpg?v=f9bb4b5c",
-   "captions": "5-sermons.vtt?v=c4c24016"
+   "seconds": 60,
+   "video": "5-sermons.mp4?v=9380ede0",
+   "poster": "5-sermons.jpg?v=bfef0a5b",
+   "captions": "5-sermons.vtt?v=0b12720a"
   }
  ]
 }

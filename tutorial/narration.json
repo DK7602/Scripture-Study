@@ -7,10 +7,10 @@
       "title": "Reading the Bible",
       "scenes": [
         { "id": "welcome", "say": "Welcome to Scripture Study. In a few short videos, I'll show you how to read, study, and listen to the Bible, and how to keep your prayers and sermon notes in one place. Let's begin with reading." },
-        { "id": "books", "say": "To choose a book, tap the menu button in the top corner. Pick a book, and then tap the chapter you'd like to read." },
+        { "id": "books", "say": "To choose a book, tap the book's name at the top of the page. Pick a book, and then the chapter. To go to another chapter of the same book, tap the chapter heading." },
         { "id": "swipe", "say": "To turn the page, simply swipe left or right. The arrows at the bottom of the screen work too." },
-        { "id": "version", "say": "Change the translation from the toolbar. The King James, World English, American Standard, and Berean Standard Bibles are built in, and others, like the Christian Standard Bible, are in the list when they're available." },
-        { "id": "textsize", "say": "Tap the letters button at the bottom to make the text larger or smaller, to choose a light or dark page, or to read in paragraphs instead of verses." },
+        { "id": "version", "say": "Change the translation with the version button in the toolbar. The King James, World English, American Standard, and Berean Standard Bibles are built in, and others, like the Christian Standard Bible, are in the list when they're available." },
+        { "id": "textsize", "say": "Tap the letters button at the bottom to make the text larger or smaller, to choose a page from white to dark, to pick a font, even a typewriter, or to read in paragraphs instead of verses." },
         { "id": "place", "say": "And when you switch to another tab and come back, the Bible opens right where you left off." }
       ]
     },
@@ -19,7 +19,8 @@
       "title": "Study tools",
       "scenes": [
         { "id": "strongs", "say": "Words with a faint dotted underline can be tapped. You'll see the original Hebrew or Greek word, what it means, and where else it appears in Scripture." },
-        { "id": "highlight", "say": "To mark a passage, tap a verse number. Tap more numbers to select several verses together, and then choose a highlight color. You can copy the verses from here too." },
+        { "id": "quotes", "say": "In the New Testament, quotations from the Old Testament are in italics, with the passage they come from. Tap it to read that passage." },
+        { "id": "highlight", "say": "To mark a passage, tap a verse number. Tap more numbers to select several verses together, and then choose a highlight color. A verse can have up to three colors. You can copy the verses from here too, with the reference at the top." },
         { "id": "note", "say": "From the same bar, you can write a note, or start a journal entry about those verses. Type it, or tap the microphone and speak." },
         { "id": "studytab", "say": "The Study tab opens at the verse you're reading, with commentaries from Matthew Henry, Calvin, Gill, Spurgeon's sermons, and more. Swipe left or right for the next commentary, or tap the round button in the corner to choose one." },
         { "id": "helps", "say": "Back in the Bible, a small question mark under a verse number means there's more to see: a prophecy of Christ with its passages, or the places named, with a photo and a map. The one by each chapter title shows where that chapter fits in the book's outline." },
@@ -54,8 +55,8 @@
         { "id": "sermons", "say": "Under Sermons, you'll find the latest messages from Paramount Church. Browse the newest ones, or look through each series." },
         { "id": "play", "say": "Tap any sermon to listen right here in the app. You can skip back, jump ahead, or change the speed, and it keeps playing while you take notes." },
         { "id": "takenotes", "say": "Tap Take notes, and your sermon notes begin with the title, the date, and the speaker already filled in." },
-        { "id": "template", "say": "Your notes follow the church's template. Tap the dot beside a section to change its color, use the menu to move or remove a section, and add more points or questions at the bottom." },
-        { "id": "wrap", "say": "Everything you write is saved on your phone, and when you sign in, it stays in sync across your devices. You can watch these videos again any time from Settings. Enjoy your time in the Word." }
+        { "id": "template", "say": "Your notes follow the church's template. Tap the dot beside a section to change its color, use the menu to move or remove a section, and add more points or questions at the bottom. When you like the layout, save it for new notes, with just the sections and colors, or with the titles too." },
+        { "id": "wrap", "say": "Everything you write is saved on your phone, and when you sign in, it stays in sync across your devices. In Settings, you can choose your theme and colors, and watch these videos again any time. Enjoy your time in the Word." }
       ]
     }
   ]
