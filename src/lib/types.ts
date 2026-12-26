@@ -158,7 +158,7 @@ export interface SermonLink {
 }
 
 export type ThemeMode = 'white' | 'ivory' | 'light' | 'sepia' | 'dark'
-export type ThemeColor = 'green' | 'blue' | 'burgundy' | 'purple' | 'brown' | 'slate' | 'teal' | 'navy' | 'olive' | 'sky' | 'sage' | 'rose'
+export type ThemeColor = 'green' | 'blue' | 'burgundy' | 'purple' | 'brown' | 'slate' | 'teal' | 'navy' | 'olive' | 'sky' | 'sage' | 'rose' | 'black'
 
 export interface Settings {
   version: string

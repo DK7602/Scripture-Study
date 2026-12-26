@@ -48,6 +48,7 @@
 :root[data-color='slate'] { --accent: #47525e; --accent-dark: #313a43; --accent-soft: #e0e4e8; --chrome: #262d34; --chrome-2: #313a43; }
 :root[data-color='teal'] { --accent: #1f6b68; --accent-dark: #144a48; --accent-soft: #d7ebe9; --chrome: #0f3533; --chrome-2: #17504c; }
 :root[data-color='navy'] { --accent: #2a3d6b; --accent-dark: #1b2a4d; --accent-soft: #dde3f0; --chrome: #121c33; --chrome-2: #1c2a4b; }
+:root[data-color='black'] { --accent: #2b2b2b; --accent-dark: #111111; --accent-soft: #e4e4e2; --chrome: #0b0b0b; --chrome-2: #1d1d1d; }
 :root[data-color='olive'] { --accent: #5a6426; --accent-dark: #3f461a; --accent-soft: #e8ebd4; --chrome: #2a2f12; --chrome-2: #3a411a; }
 /* lighter: a pale top bar (dark lettering, below) with a mid-tone accent */
 :root[data-color='sky'] { --accent: #3a77b0; --accent-dark: #285a88; --accent-soft: #dceaf6; --chrome: #cfe2f3; --chrome-2: #e6f1fa; --chrome-ink: #1f2a36; }
@@ -128,6 +129,7 @@
 :root[data-mode='dark'][data-color='slate'] { --accent: #9fb0c0; --accent-soft: #2a3036; }
 :root[data-mode='dark'][data-color='teal'] { --accent: #5fb3ad; --accent-soft: #1f3534; }
 :root[data-mode='dark'][data-color='navy'] { --accent: #8ea6dc; --accent-soft: #232b40; }
+:root[data-mode='dark'][data-color='black'] { --accent: #cfcfcf; --accent-soft: #2c2c2c; --chrome: #080808; --chrome-2: #151515; }
 :root[data-mode='dark'][data-color='olive'] { --accent: #b3bf72; --accent-soft: #2e321e; }
 /* the lighter colours at night: a dark tint of the same colour for the top bar */
 :root[data-mode='dark'][data-color='sky'] { --accent: #7fb2e0; --accent-soft: #22303e; --chrome: #17222e; --chrome-2: #22313f; --chrome-ink: #f3e6c3; }

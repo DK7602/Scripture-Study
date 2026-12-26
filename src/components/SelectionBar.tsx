@@ -1,12 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { versionInfo } from '../lib/data'
 import { locString } from '../lib/refs'
 import { deleteItem, getState, newId, saveItem, setState, useStore } from '../lib/store'
 import type { Highlight } from '../lib/types'
 import { chapterText } from '../lib/providers'
 import { plainText } from '../lib/markup'
 import { Icon } from './Icon'
-import { chapterHighlights, toggleLabel, verseLabels } from '../lib/highlights'
+import { chapterHighlights, MAX_COLOURS, toggleLabel, verseLabels } from '../lib/highlights'
 import { ui } from '../lib/ui'
 
 /** Appears when verse numbers are tapped or text is selected: highlight, note, journal, copy, bookmark. */
@@ -19,6 +18,7 @@ export function SelectionBar() {
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ left: 0, top: 0 })
   const [copied, setCopied] = useState(false)
+  const wasOpen = useRef(false)
 
   // another page, book or chapter: the verses chosen are no longer on screen, so the bar goes
   useEffect(() => {
@@ -42,6 +42,10 @@ export function SelectionBar() {
     // last moved up above the bar, so the last verses of a chapter can be chosen and seen
     const root = document.documentElement
     root.style.setProperty('--selbar-space', `${Math.round(window.innerHeight - top + 16)}px`)
+    // (for words, only as the bar opens: not while the selection's handles are being moved)
+    const opening = !wasOpen.current
+    wasOpen.current = true
+    if (sel.words && !opening) return
     const v = sel.words ? sel.words.v2 : Math.max(...sel.verses)
     const row = document.querySelector(`[data-vrow="${v}"]`)
     const box = row?.closest('.page-scroll') as HTMLElement | null
@@ -51,7 +55,9 @@ export function SelectionBar() {
     }
   }, [sel])
   useEffect(() => {
-    if (!sel) document.documentElement.style.removeProperty('--selbar-space')
+    if (sel) return
+    document.documentElement.style.removeProperty('--selbar-space')
+    wasOpen.current = false
   }, [sel])
 
   if (!sel) return null
@@ -77,12 +83,32 @@ export function SelectionBar() {
     setState({ selection: null })
   }
 
+  // highlights on exactly the words selected (in this translation), oldest first
+  const onWords = () => {
+    const w = sel.words!
+    const version = getState().settings.version
+    return getState()
+      .highlights.filter((h) => h.w1 !== undefined && h.book === loc.book && h.chapter === loc.chapter && h.version === version && h.v1 === w.v1 && h.w1 === w.w1 && h.v2 === w.v2 && (h.w2 ?? 9999) === w.w2)
+      .sort((a, b) => a.created - b.created)
+  }
+
   const highlight = async (labelId: string) => {
     const now = Date.now()
     const version = getState().settings.version
     if (sel.words) {
-      const h: Highlight = { id: newId(), label: labelId, book: loc.book, chapter: loc.chapter, v1: sel.words.v1, v2: sel.words.v2, w1: sel.words.w1, w2: sel.words.w2, version, created: now }
-      await saveItem('highlights', h)
+      // the words chosen: the bar stays, for up to three colours on them (a ticked one comes off); the phone's own
+      // selection is let go so the colours show
+      window.getSelection()?.removeAllRanges()
+      const here = onWords()
+      const same = here.find((h) => h.label === labelId)
+      if (same) await deleteItem('highlights', same.id)
+      else {
+        for (const old of here.slice(0, Math.max(0, here.length - MAX_COLOURS + 1))) await deleteItem('highlights', old.id)
+        const h: Highlight = { id: newId(), label: labelId, book: loc.book, chapter: loc.chapter, v1: sel.words.v1, v2: sel.words.v2, w1: sel.words.w1, w2: sel.words.w2, version, created: now }
+        await saveItem('highlights', h)
+      }
+      setState({ highlightLabel: labelId })
+      return
     } else {
       // up to three colours on a verse: one it has already is taken off, a new one is added
       await toggleLabel(loc.book, loc.chapter, labelId, verses)
@@ -92,7 +118,8 @@ export function SelectionBar() {
   }
 
   const clear = async () => {
-    const hs = getState().highlights.filter((h) => h.book === loc.book && h.chapter === loc.chapter && h.v2 >= first && h.v1 <= last)
+    // selected words: the colours on just those words; verses: every highlight on them
+    const hs = sel.words ? onWords() : getState().highlights.filter((h) => h.book === loc.book && h.chapter === loc.chapter && h.v2 >= first && h.v1 <= last)
     for (const h of hs) await deleteItem('highlights', h.id)
     done()
   }
@@ -129,10 +156,10 @@ export function SelectionBar() {
     done()
   }
 
-  const licensed = !!versionInfo(getState().settings.version)?.licensed
-  // the colours every selected verse has (ticked: tapping one takes it off)
+  // the colours every selected verse has, or the selected words (ticked: tapping one takes it off)
   const hs = chapterHighlights(highlights, loc.book, loc.chapter)
-  const onAll = (labelId: string) => !sel.words && verses.every((v) => verseLabels(hs, v).includes(labelId))
+  const wordLabels = sel.words ? onWords().map((h) => h.label) : []
+  const onAll = (labelId: string) => (sel.words ? wordLabels.includes(labelId) : verses.every((v) => verseLabels(hs, v).includes(labelId)))
 
   return (
     <div ref={ref} className="selbar" style={{ left: pos.left, top: pos.top }} role="toolbar" aria-label="Selection actions" onMouseDown={(e) => e.preventDefault()}>
@@ -145,23 +172,25 @@ export function SelectionBar() {
           <Icon name="close" size={16} />
         </button>
       </div>
-      {!sel.words && (
+      {!sel.words ? (
         <div className="selhint">
           Tap other verses to add or remove them{window.matchMedia?.('(pointer: fine)').matches ? ' (shift-click a verse number for a range)' : ''}. Up to three colours on a verse; tap a ticked colour to take it off.
         </div>
+      ) : (
+        <div className="selhint">Highlight just these words, up to three colours; tap a ticked colour to take it off. Or copy them.</div>
       )}
       <div className="row">
         {labels.map((l) => (
-          <button key={l.id} className="swatch" style={{ background: l.color }} onClick={() => highlight(l.id)} title={onAll(l.id) ? `Take off “${l.name}”` : `Highlight as “${l.name}”`} aria-pressed={onAll(l.id)} disabled={licensed && !!sel.words}>
+          <button key={l.id} className="swatch" style={{ background: l.color }} onClick={() => highlight(l.id)} title={onAll(l.id) ? `Take off “${l.name}”` : `Highlight as “${l.name}”`} aria-pressed={onAll(l.id)}>
             {onAll(l.id) && <Icon name="check" size={13} stroke={2.8} />}
             {l.name}
           </button>
         ))}
-        <button className="swatch clear" onClick={clear} title="Remove highlights here">
+        <button className="swatch clear" onClick={clear} title={sel.words ? 'Remove the colours on these words' : 'Remove highlights here'}>
           <Icon name="close" size={13} /> Clear
         </button>
         {/* beside Clear rather than on a line of its own: the pop-up is a line shorter */}
-        <button className="swatch clear" onClick={copy} title="Copy the verses">
+        <button className="swatch clear" onClick={copy} title={sel.words ? 'Copy these words' : 'Copy the verses'}>
           <Icon name={copied ? 'check' : 'copy'} size={14} /> {copied ? 'Copied' : 'Copy'}
         </button>
       </div>

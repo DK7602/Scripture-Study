@@ -247,6 +247,25 @@ function BibleReader() {
   const [quotes, setQuotes] = useState<Record<string, OtQuote>>({}) // Old Testament quotations (the New Testament)
   const scrollRef = useRef<HTMLDivElement>(null)
   const versesRef = useRef<HTMLDivElement>(null)
+  // words chosen by a long press (and their handles moved) open the highlight bar: on a phone the browser keeps that
+  // touch for itself (no touchend), so the selection is watched instead, once it has settled
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | null = null
+    const changed = () => {
+      if (t) clearTimeout(t)
+      t = setTimeout(() => {
+        const s = window.getSelection()
+        if (!s || s.isCollapsed || !s.rangeCount) return
+        if (!versesRef.current?.contains(s.getRangeAt(0).commonAncestorContainer)) return
+        onTextSelect()
+      }, 350)
+    }
+    document.addEventListener('selectionchange', changed)
+    return () => {
+      document.removeEventListener('selectionchange', changed)
+      if (t) clearTimeout(t)
+    }
+  }, [])
   const [runsPos, setRunsPos] = useState<{ run: HlRun; top: number; height: number }[]>([])
   const b = book(loc.book)
   const vinfo = versionInfo(settings.version)

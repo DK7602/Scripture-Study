@@ -19,6 +19,7 @@ const COLORS: { id: ThemeColor; label: string; swatch: string }[] = [
   { id: 'teal', label: 'Teal', swatch: '#1f6b68' },
   { id: 'navy', label: 'Navy', swatch: '#24365f' },
   { id: 'olive', label: 'Olive', swatch: '#5a6426' },
+  { id: 'black', label: 'Black', swatch: '#1a1a1a' },
   // lighter: a pale top bar with dark lettering
   { id: 'sky', label: 'Sky', swatch: 'linear-gradient(180deg, #e3eff9 55%, #3a77b0 55%)' },
   { id: 'sage', label: 'Sage', swatch: 'linear-gradient(180deg, #e6efe1 55%, #4f7d52 55%)' },
