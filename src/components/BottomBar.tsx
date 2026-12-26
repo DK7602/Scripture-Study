@@ -58,9 +58,9 @@ export function BottomBar({ onBooks }: { onBooks: () => void }) {
           <div className="setting-row">
             Theme
             <div className="seg">
-              {(['light', 'sepia', 'dark'] as const).map((m) => (
+              {(['white', 'ivory', 'light', 'sepia', 'dark'] as const).map((m) => (
                 <button key={m} onClick={() => updateSettings({ mode: m })} style={settings.mode === m ? { background: 'var(--accent)', color: '#fff' } : undefined}>
-                  {m === 'light' ? 'Light' : m === 'sepia' ? 'Sepia' : 'Dark'}
+                  {m[0].toUpperCase() + m.slice(1)}
                 </button>
               ))}
             </div>

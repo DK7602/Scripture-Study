@@ -157,7 +157,7 @@ export interface SermonLink {
   url: string
 }
 
-export type ThemeMode = 'light' | 'dark' | 'sepia'
+export type ThemeMode = 'white' | 'ivory' | 'light' | 'sepia' | 'dark'
 export type ThemeColor = 'green' | 'blue' | 'burgundy' | 'purple' | 'brown' | 'slate'
 
 export interface Settings {

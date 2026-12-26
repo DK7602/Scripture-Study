@@ -19,6 +19,8 @@ const COLORS: { id: ThemeColor; label: string; swatch: string }[] = [
 ]
 
 const MODES: { id: ThemeMode; label: string; sub: string; bg: string; ink: string; red: string }[] = [
+  { id: 'white', label: 'White', sub: '(Plain)', bg: '#ffffff', ink: '#1a1a1a', red: '#b3261e' },
+  { id: 'ivory', label: 'Ivory', sub: '(Soft)', bg: '#fcf8ef', ink: '#231b12', red: '#8c1a11' },
   { id: 'light', label: 'Light', sub: '(Classic)', bg: '#fbf6ea', ink: '#2b241d', red: '#a8201a' },
   { id: 'dark', label: 'Dark', sub: '(Study)', bg: '#1c1e1d', ink: '#e8e1d2', red: '#f07a6a' },
   { id: 'sepia', label: 'Sepia', sub: '(Parchment)', bg: '#efdfba', ink: '#3a2c1c', red: '#9a1d16' },

@@ -61,6 +61,39 @@
   --chip-bg: #f4e5c2;
 }
 
+/* White: a plain white page and near-black type, like a modern Bible app */
+:root[data-mode='white'] {
+  --page: #ffffff;
+  --page-2: #f2f2ef;
+  --page-edge: #dcdcd7;
+  --ink: #1a1a1a;
+  --ink-soft: #4b4a46;
+  --ink-faint: #7c7a74;
+  --rule: #d9d8d2;
+  --panel: #f8f8f6;
+  --panel-2: #efefeb;
+  --red: #b3261e;
+  --chip-bg: #f4f4f1;
+  --strongs-line: rgba(70, 70, 66, 0.55);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+/* Ivory: a soft off-white, far lighter than the parchment, warmer than white */
+:root[data-mode='ivory'] {
+  --page: #fcf8ef;
+  --page-2: #f3ecdc;
+  --page-edge: #e3d7bb;
+  --ink: #231b12;
+  --ink-soft: #5a4c3a;
+  --ink-faint: #8b7d66;
+  --rule: #ded1b4;
+  --panel: #f9f3e6;
+  --panel-2: #f2e9d6;
+  --red: #8c1a11;
+  --chip-bg: #fbf6ea;
+  --strongs-line: rgba(110, 88, 58, 0.62);
+  --shadow: 0 8px 24px rgba(60, 40, 10, 0.16);
+}
+
 :root[data-mode='dark'] {
   --page: #1c1e1d;
   --page-2: #232624;
@@ -1308,3 +1341,42 @@ textarea.autogrow { field-sizing: content; overflow: hidden; resize: none; }
 .repeat-btn { font-size: calc(19px * var(--ui)); font-weight: 700; color: var(--accent); }
 button.weekly-tag { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; }
 .res-note { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 8px; padding: 8px 10px; margin: 6px 0; font-size: calc(14.5px * var(--ui)); }
+
+/* ============================================================================================
+   White and Ivory: clean, flat surfaces (no paper grain, aged edges or parchment gradients)
+   ============================================================================================ */
+:root:is([data-mode='white'], [data-mode='ivory']) :is(.sidebar, .panel, .reader-toolbar, .bottombar, .single > .view, .pop, .modal, .drawer) { background-image: none; }
+:root:is([data-mode='white'], [data-mode='ivory']) :is(.workspace, .single) { background: var(--page-2); }
+:root:is([data-mode='white'], [data-mode='ivory']) .page {
+  background: var(--page); border: 1px solid var(--rule); border-radius: 4px; font-weight: 400;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+:root:is([data-mode='white'], [data-mode='ivory']) :is(.sidebar, .panel) { box-shadow: none; }
+:root:is([data-mode='white'], [data-mode='ivory']) .reader-toolbar { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }
+:root:is([data-mode='white'], [data-mode='ivory']) .bottombar { box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.06); }
+:root:is([data-mode='white'], [data-mode='ivory']) .panel-head { box-shadow: none; }
+:root:is([data-mode='white'], [data-mode='ivory']) :is(.select, .seg, .btn, .pill, .chap-grid button, .input, .searchbox, .tool-btn) {
+  background-color: var(--panel); border-color: var(--rule);
+}
+:root:is([data-mode='white'], [data-mode='ivory']) :is(.seg, .btn:not(.primary), .pill:not([aria-pressed='true']), .chap-grid button:not([aria-current='true']), .tool-btn:not([aria-pressed='true'])) {
+  background-image: none; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+:root:is([data-mode='white'], [data-mode='ivory']) .select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='1.8'/%3E%3C/svg%3E");
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+:root:is([data-mode='white'], [data-mode='ivory']) :is(.input, .searchbox) { background-color: var(--page); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06); }
+:root:is([data-mode='white'], [data-mode='ivory']) :is(.card, .help-card, .notice, .place, .result-card) {
+  background-color: var(--panel); background-image: none; border-color: var(--rule); box-shadow: none;
+}
+:root:is([data-mode='white'], [data-mode='ivory']) .pop { border-color: var(--rule); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18); }
+:root:is([data-mode='white'], [data-mode='ivory']) :is(.pop-head, .modal-head) { border-bottom-color: var(--rule); }
+:root:is([data-mode='white'], [data-mode='ivory']) .find input { background: var(--page); }
+:root:is([data-mode='white'], [data-mode='ivory']) :is(.comm-fab-menu button:not([aria-checked='true']), .autoscroll-ctl, .mini-player, .audio-bar, .mic-btn:not([aria-pressed='true'])) {
+  background: var(--panel); border-color: var(--rule); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+:root:is([data-mode='white'], [data-mode='ivory']) .audio-bar { box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08); }
+:root:is([data-mode='white'], [data-mode='ivory']) .vnum { color: var(--ink-soft); }
+:root:is([data-mode='white'], [data-mode='ivory']) :is(.book-title .name, .chapter-title) { color: var(--ink); text-shadow: none; }
+:root[data-mode='white'] .ornament { color: #b8973f; }
+:root[data-mode='white'] .refbadge { background: var(--panel-2); border-color: var(--rule); box-shadow: none; }
