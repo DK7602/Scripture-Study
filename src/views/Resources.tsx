@@ -878,6 +878,8 @@ function SermonFeedView({ link, onNotes }: { link: SermonLink; onNotes: (s: Serm
     }
   }, [b])
   const extra = { image: feed?.image, church: feed?.title || link.name }
+  // the church's every series, on SermonAudio (the feed here has only its newest sermons)
+  const allSeries = `https://www.sermonaudio.com/broadcasters/${b}/series`
   const groups = useMemo(() => {
     const m = new Map<string, SermonRef[]>()
     for (const x of feed?.sermons ?? []) {
@@ -946,6 +948,12 @@ function SermonFeedView({ link, onNotes }: { link: SermonLink; onNotes: (s: Serm
                   </span>
                 </button>
               ))}
+              <a className="series-card more" href={allSeries} target="_blank" rel="noopener noreferrer">
+                <b>
+                  All series on SermonAudio <Icon name="external" size={15} />
+                </b>
+                <span className="faint small">Older series and every sermon in them. These here come from the church’s newest {feed.sermons.length} sermons.</span>
+              </a>
             </div>
           ) : (
             <>
@@ -969,9 +977,9 @@ function SermonFeedView({ link, onNotes }: { link: SermonLink; onNotes: (s: Serm
             </>
           )}
           <p className="faint small" style={{ marginTop: 12 }}>
-            Older sermons:{' '}
-            <a href={link.url} target="_blank" rel="noopener noreferrer" className="ref-link">
-              {feed.title || link.name} on SermonAudio
+            Older sermons and series:{' '}
+            <a href={allSeries} target="_blank" rel="noopener noreferrer" className="ref-link">
+              all series of {feed.title || link.name} on SermonAudio
             </a>
           </p>
         </>
