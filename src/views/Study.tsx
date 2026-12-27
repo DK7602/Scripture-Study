@@ -250,12 +250,16 @@ export function StudyPanel() {
     })
     return best
   }, [data, view.verse])
-  // to the note on this verse: at once after changing commentary, smoothly when stepping verse by verse
-  const jump = useRef(false)
+  // to the note on this verse: at once when the Study tab opens, a chapter's notes arrive or the commentary changes
+  // (no long glide down from the top); smoothly only when stepping verse by verse or following the audio
+  const jump = useRef(true)
+  const shownData = useRef<typeof data>(null)
   useEffect(() => {
     const el = bodyRef.current?.querySelector('.comm-entry.current') as HTMLElement | null
     if (!el) return
-    el.scrollIntoView({ block: 'start', behavior: jump.current ? ('instant' as ScrollBehavior) : 'smooth' })
+    const fresh = jump.current || shownData.current !== data
+    shownData.current = data
+    el.scrollIntoView({ block: 'start', behavior: fresh ? ('instant' as ScrollBehavior) : 'smooth' })
     jump.current = false
   }, [current, data])
 
