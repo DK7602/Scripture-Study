@@ -72,15 +72,21 @@ export function SyncPanel() {
             </button>
             <button className="btn small" onClick={signOut}>Sign out</button>
           </div>
-          {info.role === 'owner' ? <SharedTranslations /> : <MemberTranslations />}
+          {/* the owner's invitation link: right under the account, before the (long) translation sharing */}
           {info.role === 'owner' && info.invite && (
             <div style={{ marginTop: 12 }}>
-              <div className="small" style={{ fontWeight: 600 }}>Invite someone</div>
-              <div className="small subtle" style={{ marginBottom: 6 }}>Only people who open this link can join. Share it privately.</div>
+              <div className="small" style={{ fontWeight: 600 }}>Share the app</div>
+              <div className="small subtle" style={{ marginBottom: 6 }}>
+                Send this link to people you want in your group: it opens Scripture Study and lets them sign in and sync. Only people who open this link can join, so share it privately.
+              </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                <input className="input" readOnly value={info.invite} style={{ flex: '1 1 220px', fontSize: ui(13), fontFamily: 'var(--sans)' }} onFocus={(e) => e.target.select()} />
+                {typeof navigator.share === 'function' && (
+                  <button className="btn small primary" onClick={() => void navigator.share({ title: 'Scripture Study', text: 'Join me on Scripture Study', url: info.invite }).catch(() => {})}>
+                    <Icon name="share" size={15} /> Share
+                  </button>
+                )}
                 <button className="btn small" onClick={copy}>
-                  <Icon name={copied ? 'check' : 'copy'} size={15} /> {copied ? 'Copied' : 'Copy'}
+                  <Icon name={copied ? 'check' : 'copy'} size={15} /> {copied ? 'Copied' : 'Copy link'}
                 </button>
                 <button
                   className="btn small"
@@ -89,8 +95,10 @@ export function SyncPanel() {
                   New link
                 </button>
               </div>
+              <input className="input" readOnly value={info.invite} style={{ width: '100%', marginTop: 6, fontSize: ui(13), fontFamily: 'var(--sans)' }} onFocus={(e) => e.target.select()} aria-label="Invitation link" />
             </div>
           )}
+          {info.role === 'owner' ? <SharedTranslations /> : <MemberTranslations />}
         </>
       )}
       {info.message && info.status !== 'error' && <p className="small" style={{ color: '#a3271c', marginBottom: 0 }}>{info.message}</p>}
