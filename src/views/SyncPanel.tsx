@@ -75,9 +75,9 @@ export function SyncPanel() {
           {/* the owner's invitation link: right under the account, before the (long) translation sharing */}
           {info.role === 'owner' && info.invite && (
             <div style={{ marginTop: 12 }}>
-              <div className="small" style={{ fontWeight: 600 }}>Share the app</div>
+              <div className="small" style={{ fontWeight: 600 }}>Invite someone to sync</div>
               <div className="small subtle" style={{ marginBottom: 6 }}>
-                Send this link to people you want in your group: it opens Scripture Study and lets them sign in and sync. Only people who open this link can join, so share it privately.
+                Send this link to people you want in your group: it opens Scripture Study and lets them sign in and keep their notes in sync. Only people who open this link can join, so share it privately.
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {typeof navigator.share === 'function' && (

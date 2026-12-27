@@ -34,6 +34,41 @@ const MODES: { id: ThemeMode; label: string; sub: string; bg: string; ink: strin
   { id: 'sepia', label: 'Sepia', sub: '(Parchment)', bg: '#efdfba', ink: '#3a2c1c', red: '#9a1d16' },
 ]
 
+/** Share Scripture Study: the app's address, for anyone (signed in or not); the owner's invitation to sync is in
+ * Sync across devices. */
+function ShareApp() {
+  const [msg, setMsg] = useState('')
+  const url = new URL(import.meta.env.BASE_URL, location.origin).href
+  const share = async () => {
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ title: 'Scripture Study', text: 'Read and study the Bible with Scripture Study', url })
+        return
+      }
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') return
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setMsg('Link copied')
+    } catch {
+      window.prompt('Copy this link:', url)
+    }
+    setTimeout(() => setMsg(''), 1800)
+  }
+  return (
+    <button className="help-card share-app" onClick={share}>
+      <span className="thumb">
+        <Icon name="share" />
+      </span>
+      <span>
+        <b>Share Scripture Study</b>
+        <span className="faint small" style={{ display: 'block' }}>{msg || 'Send the app to family and friends'}</span>
+      </span>
+    </button>
+  )
+}
+
 function Toggle({ on, onChange, label, desc }: { on: boolean; onChange: (v: boolean) => void; label: string; desc?: string }) {
   return (
     <div className="setting-row">
@@ -63,6 +98,7 @@ export function SettingsView() {
       <div className="section-title">
         <Icon name="gear" /> Settings
       </div>
+      <ShareApp />
       <Tutorials />
       <SyncPanel />
 
