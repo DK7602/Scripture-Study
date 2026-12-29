@@ -1,9 +1,10 @@
 /**
  * Highlights with up to three colours on a verse (Main Theme and Salvation Truths together, say): each label is
  * its own highlight record; a verse shows the labels on it, oldest first, the line split into two or three bands.
+ * Each is solid (the colour fills the words) or an outline (a line round them, outline.ts).
  */
 import { deleteItem, getState, newId, saveItem } from './store'
-import type { Highlight } from './types'
+import type { Highlight, HighlightStyle } from './types'
 
 export const MAX_COLOURS = 3
 
@@ -44,11 +45,35 @@ function runsOf(verses: number[]): [number, number][] {
   return out
 }
 
-/** Takes a label off some verses, keeping the rest of each highlight it was part of. */
-async function removeLabel(book: string, chapter: number, label: string, verses: number[]) {
+/** Whether a highlight is on some words of the translation being read (in the others it is on the whole verse). */
+export function isWords(h: Highlight, version: string): boolean {
+  return h.w1 !== undefined && h.version === version
+}
+
+export function styleOf(h: Highlight): HighlightStyle {
+  return h.style ?? 'solid'
+}
+
+/** What is saved for a style: nothing for solid, as highlights always were. */
+export function styleField(style: HighlightStyle): Pick<Highlight, 'style'> {
+  return { style: style === 'outline' ? 'outline' : undefined }
+}
+
+export function hexToRgb(color: string): [number, number, number] | null {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color)
+  return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null
+}
+
+/** Whether a verse has a label in a style. */
+export function hasLabel(hs: Highlight[], v: number, label: string, style: HighlightStyle): boolean {
+  return hs.some((h) => h.label === label && h.v1 <= v && v <= h.v2 && styleOf(h) === style)
+}
+
+/** Takes a label (in one style, or in both) off some verses, keeping the rest of each highlight it was part of. */
+async function removeLabel(book: string, chapter: number, label: string, verses: number[], style?: HighlightStyle) {
   const off = new Set(verses)
   for (const h of chapterHighlights(getState().highlights, book, chapter)) {
-    if (h.label !== label) continue
+    if (h.label !== label || (style && styleOf(h) !== style)) continue
     const kept: number[] = []
     let touched = false
     for (let v = h.v1; v <= h.v2; v++) (off.has(v) ? (touched = true) : kept.push(v))
@@ -59,20 +84,38 @@ async function removeLabel(book: string, chapter: number, label: string, verses:
   }
 }
 
+/** A label already on whole verses in the other style: changed to this one, keeping its place among their colours. */
+async function restyle(book: string, chapter: number, label: string, verses: number[], style: HighlightStyle) {
+  const on = new Set(verses)
+  for (const h of chapterHighlights(getState().highlights, book, chapter)) {
+    if (h.label !== label || h.w1 !== undefined || styleOf(h) === style) continue
+    const changed: number[] = []
+    const kept: number[] = []
+    for (let v = h.v1; v <= h.v2; v++) (on.has(v) ? changed : kept).push(v)
+    if (!changed.length) continue
+    await deleteItem('highlights', h.id)
+    for (const [a, z] of runsOf(kept)) await saveItem('highlights', { ...h, id: newId(), v1: a, v2: z })
+    for (const [a, z] of runsOf(changed)) await saveItem('highlights', { ...h, id: newId(), v1: a, v2: z, ...styleField(style) })
+  }
+}
+
 /**
- * A colour chosen for some verses: off them if they all have it already; otherwise on the ones without it. A verse
- * that already has three colours lets go of its oldest.
+ * A colour chosen for some verses, solid or outlined: off them if they all have it so already; otherwise on the ones
+ * without it (one that has it in the other style changes to this one). A verse that already has three colours lets go
+ * of its oldest.
  */
-export async function toggleLabel(book: string, chapter: number, label: string, verses: number[]) {
-  const on = (v: number) => verseLabels(chapterHighlights(getState().highlights, book, chapter), v, Infinity)
-  if (verses.every((v) => on(v).includes(label))) return removeLabel(book, chapter, label, verses)
-  const need = verses.filter((v) => !on(v).includes(label))
+export async function toggleLabel(book: string, chapter: number, label: string, verses: number[], style: HighlightStyle = 'solid') {
+  const here = () => chapterHighlights(getState().highlights, book, chapter)
+  if (verses.every((v) => hasLabel(here(), v, label, style))) return removeLabel(book, chapter, label, verses, style)
+  await restyle(book, chapter, label, verses, style)
+  const need = verses.filter((v) => !hasLabel(here(), v, label, style))
   for (const v of need) {
-    const has = on(v)
+    const has = verseLabels(here(), v, Infinity)
+    if (has.includes(label)) continue // on some of its words already: no colour more
     for (const old of has.slice(0, Math.max(0, has.length - MAX_COLOURS + 1))) await removeLabel(book, chapter, old, [v])
   }
   const now = Date.now()
-  for (const [a, z] of runsOf(need)) await saveItem('highlights', { id: newId(), label, book, chapter, v1: a, v2: z, created: now })
+  for (const [a, z] of runsOf(need)) await saveItem('highlights', { id: newId(), label, book, chapter, v1: a, v2: z, ...styleField(style), created: now })
 }
 
 /** Once: highlights from before several colours, trimmed to the one colour each verse showed (see MULTI_SINCE). */

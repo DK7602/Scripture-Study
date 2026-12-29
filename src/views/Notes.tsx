@@ -111,6 +111,7 @@ export function NotesView() {
               <div className="row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span className="small">
                   {labelMap[h.label]?.name ?? 'Highlight'}
+                  {h.style === 'outline' && <span className="faint"> · outline</span>}
                   {h.w1 !== undefined && <span className="faint"> · selected words ({h.version})</span>}
                 </span>
                 <button className="btn small danger" onClick={() => deleteItem('highlights', h.id)} aria-label="Remove highlight">

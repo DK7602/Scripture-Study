@@ -407,7 +407,8 @@ a { color: var(--accent); }
 .psalm-title { font-style: italic; text-align: center; color: var(--ink-soft); margin: -6px 0 14px 40px; font-size: 0.92em; }
 
 .verses { position: relative; }
-.vrow { display: grid; grid-template-columns: 34px 30px minmax(0, 1fr); align-items: start; position: relative; border-radius: 4px; }
+/* --ol-gap: room for outline highlights beside the margin's bands (Reader) */
+.vrow { display: grid; grid-template-columns: calc(34px + var(--ol-gap, 0px)) 30px minmax(0, 1fr); align-items: start; position: relative; border-radius: 4px; }
 .vrow.focus { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
 .vrow.selected { background: color-mix(in srgb, var(--gold-soft) 55%, transparent); }
 .layout-paragraph .vrow { display: inline; background: none; }
@@ -505,9 +506,13 @@ a { color: var(--accent); }
 /* two or three colours on a verse: their bands side by side, narrower (Reader's laneStyle) */
 .hl-label.narrow { font-size: 10.5px; letter-spacing: 0; }
 /* three side by side need a wider margin, only in chapters that have such a verse */
-.verses.lanes-3 .vrow { grid-template-columns: 44px 30px minmax(0, 1fr); }
+.verses.lanes-3 .vrow { grid-template-columns: calc(44px + var(--ol-gap, 0px)) 30px minmax(0, 1fr); }
 .layout-paragraph.lanes-3 { padding-left: 46px; }
-@media (max-width: 899px) { .verses.lanes-3 .vrow { grid-template-columns: 42px 26px minmax(0, 1fr); } }
+@media (max-width: 899px) { .verses.lanes-3 .vrow { grid-template-columns: calc(42px + var(--ol-gap, 0px)) 26px minmax(0, 1fr); } }
+/* outline highlights: a line round the words or verses, over the page */
+.hl-outlines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+.hl-outlines path { fill: none; stroke: var(--ol); stroke-linejoin: round; }
+:root[data-mode='dark'] .hl-outlines path { stroke: var(--ol-dark); }
 
 .xref-line { margin: 26px 0 0 64px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 0.8em; color: var(--ink-soft); display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
 .ref-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; background: none; border: 0; padding: 0; font: inherit; }
@@ -668,6 +673,21 @@ textarea.input { min-height: 96px; resize: vertical; line-height: 1.45; }
 .swatch { border: 1px solid rgba(0,0,0,.15); border-radius: 7px; padding: 5px 9px; font-size: calc(13px * var(--ui)); color: #2d2616; display: inline-flex; align-items: center; gap: 4px; font-family: var(--sans); }
 .swatch.clear { background: var(--panel-2); color: var(--ink); }
 .swatch[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ink); font-weight: 700; }
+/* Outline chosen: the labels as outlines too */
+.swatch.outlined { background: var(--panel); color: var(--ink); border-color: transparent; box-shadow: inset 0 0 0 2.5px var(--ol); }
+.swatch.outlined[aria-pressed='true'] { box-shadow: inset 0 0 0 2.5px var(--ol), 0 0 0 2px var(--ink); }
+:root[data-mode='dark'] .swatch.outlined { --ol: var(--ol-dark) !important; }
+/* Clear, Copy and Solid | Outline on one line */
+.hl-tools { display: flex; gap: 6px; align-items: stretch; flex: none; max-width: 100%; }
+.hl-tools > * { white-space: nowrap; }
+@media (max-width: 380px) { .hl-tools svg { display: none; } }
+.hl-style { display: inline-flex; border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 7px; overflow: hidden; }
+.hl-style button {
+  border: 0; background: var(--panel-2); color: var(--ink); padding: 5px 9px; font: 400 calc(13px * var(--ui)) var(--sans);
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.hl-style button + button { border-left: 1px solid rgba(0, 0, 0, 0.15); }
+.hl-style button[aria-pressed='true'] { background: var(--ink); color: var(--panel); }
 
 /* ============================================================================================
    Notes & journal cards
@@ -788,7 +808,7 @@ mark, .result mark { background: var(--gold-soft); color: #241a08; border-radius
   .tab { font-size: calc(15.5px * var(--ui)); padding: 8px 12px 9px; }
   .page { margin: 0; border-radius: 0; padding: 22px 16px 40px 4px; box-shadow: none; min-height: 100%; }
   .book-title, .chapter-title, .psalm-title, .chapter-tools { margin-left: 30px; }
-  .vrow { grid-template-columns: 30px 26px minmax(0, 1fr); }
+  .vrow { grid-template-columns: calc(30px + var(--ol-gap, 0px)) 26px minmax(0, 1fr); }
   .xref-line, .chapter-nav { margin-left: 30px; }
   .reader-toolbar { padding: 6px 8px; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .reader-toolbar::-webkit-scrollbar { display: none; }

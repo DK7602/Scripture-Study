@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { locString } from '../lib/refs'
-import { deleteItem, getState, newId, saveItem, setState, useStore } from '../lib/store'
-import type { Highlight } from '../lib/types'
+import { deleteItem, getState, newId, saveItem, setState, updateSettings, useStore } from '../lib/store'
+import type { Highlight, HighlightStyle } from '../lib/types'
 import { chapterText } from '../lib/providers'
 import { plainText } from '../lib/markup'
 import { Icon } from './Icon'
-import { chapterHighlights, MAX_COLOURS, toggleLabel, verseLabels } from '../lib/highlights'
+import { chapterHighlights, hasLabel, MAX_COLOURS, styleField, styleOf, toggleLabel, verseLabels } from '../lib/highlights'
+import { lineColor } from '../lib/outline'
 import { ui } from '../lib/ui'
 
 /** Appears when verse numbers are tapped or text is selected: highlight, note, journal, copy, bookmark. */
@@ -15,6 +16,7 @@ export function SelectionBar() {
   const loc = useStore((s) => s.loc)
   const highlights = useStore((s) => s.highlights)
   const tab = useStore((s) => s.tab)
+  const style = useStore((s) => s.settings.highlightStyle) // solid or outline: stays as last chosen
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ left: 0, top: 0 })
   const [copied, setCopied] = useState(false)
@@ -53,7 +55,7 @@ export function SelectionBar() {
       const over = row.getBoundingClientRect().bottom - (top - 12)
       if (over > 0) box.scrollBy({ top: over, behavior: 'smooth' })
     }
-  }, [sel])
+  }, [sel, style, highlights]) // (its lines of labels can change with these)
   useEffect(() => {
     if (sel) return
     document.documentElement.style.removeProperty('--selbar-space')
@@ -96,22 +98,23 @@ export function SelectionBar() {
     const now = Date.now()
     const version = getState().settings.version
     if (sel.words) {
-      // the words chosen: the bar stays, for up to three colours on them (a ticked one comes off); the phone's own
-      // selection is let go so the colours show
+      // the words chosen: the bar stays, for up to three colours on them (a ticked one comes off, one in the other
+      // style changes to this one); the phone's own selection is let go so the colours show
       window.getSelection()?.removeAllRanges()
       const here = onWords()
       const same = here.find((h) => h.label === labelId)
-      if (same) await deleteItem('highlights', same.id)
+      if (same && styleOf(same) !== style) await saveItem('highlights', { ...same, ...styleField(style) })
+      else if (same) await deleteItem('highlights', same.id)
       else {
         for (const old of here.slice(0, Math.max(0, here.length - MAX_COLOURS + 1))) await deleteItem('highlights', old.id)
-        const h: Highlight = { id: newId(), label: labelId, book: loc.book, chapter: loc.chapter, v1: sel.words.v1, v2: sel.words.v2, w1: sel.words.w1, w2: sel.words.w2, version, created: now }
+        const h: Highlight = { id: newId(), label: labelId, book: loc.book, chapter: loc.chapter, v1: sel.words.v1, v2: sel.words.v2, w1: sel.words.w1, w2: sel.words.w2, version, ...styleField(style), created: now }
         await saveItem('highlights', h)
       }
       setState({ highlightLabel: labelId })
       return
     } else {
       // up to three colours on a verse: one it has already is taken off, a new one is added
-      await toggleLabel(loc.book, loc.chapter, labelId, verses)
+      await toggleLabel(loc.book, loc.chapter, labelId, verses, style)
     }
     setState({ highlightLabel: labelId })
     done()
@@ -156,10 +159,13 @@ export function SelectionBar() {
     done()
   }
 
-  // the colours every selected verse has, or the selected words (ticked: tapping one takes it off)
+  // the colours every selected verse has, or the selected words, in the style chosen (ticked: tapping one takes it
+  // off), and those they have in the other style (a small box, filled or not: tapping one changes it to this style)
   const hs = chapterHighlights(highlights, loc.book, loc.chapter)
-  const wordLabels = sel.words ? onWords().map((h) => h.label) : []
-  const onAll = (labelId: string) => (sel.words ? wordLabels.includes(labelId) : verses.every((v) => verseLabels(hs, v).includes(labelId)))
+  const wordHls = sel.words ? onWords() : []
+  const has = (labelId: string, st: HighlightStyle) =>
+    sel.words ? wordHls.some((h) => h.label === labelId && styleOf(h) === st) : verses.every((v) => verseLabels(hs, v).includes(labelId) && hasLabel(hs, v, labelId, st))
+  const other: HighlightStyle = style === 'outline' ? 'solid' : 'outline'
 
   return (
     <div ref={ref} className="selbar" style={{ left: pos.left, top: pos.top }} role="toolbar" aria-label="Selection actions" onMouseDown={(e) => e.preventDefault()}>
@@ -174,25 +180,47 @@ export function SelectionBar() {
       </div>
       {!sel.words ? (
         <div className="selhint">
-          Tap other verses to add or remove them{window.matchMedia?.('(pointer: fine)').matches ? ' (shift-click a verse number for a range)' : ''}. Up to three colours on a verse; tap a ticked colour to take it off.
+          Tap other verses to add them{window.matchMedia?.('(pointer: fine)').matches ? ' (shift-click a verse number for a range)' : ''}. Up to three colours, Solid or Outline; tap a ticked one to take it off.
         </div>
       ) : (
-        <div className="selhint">Highlight just these words, up to three colours; tap a ticked colour to take it off. Or copy them.</div>
+        <div className="selhint">Highlight just these words: up to three colours, Solid or Outline; tap a ticked one to take it off.</div>
       )}
       <div className="row">
-        {labels.map((l) => (
-          <button key={l.id} className="swatch" style={{ background: l.color }} onClick={() => highlight(l.id)} title={onAll(l.id) ? `Take off “${l.name}”` : `Highlight as “${l.name}”`} aria-pressed={onAll(l.id)}>
-            {onAll(l.id) && <Icon name="check" size={13} stroke={2.8} />}
-            {l.name}
+        {labels.map((l) => {
+          const on = has(l.id, style)
+          const change = !on && has(l.id, other)
+          return (
+            <button
+              key={l.id}
+              className={`swatch${style === 'outline' ? ' outlined' : ''}`}
+              style={style === 'outline' ? ({ '--ol': lineColor(l.color), '--ol-dark': l.color } as React.CSSProperties) : { background: l.color }}
+              onClick={() => highlight(l.id)}
+              title={on ? `Take off “${l.name}”` : change ? `Change “${l.name}” to ${style}` : `${style === 'outline' ? 'Outline' : 'Highlight'} as “${l.name}”`}
+              aria-pressed={on}
+            >
+              {on && <Icon name="check" size={13} stroke={2.8} />}
+              {change && <Icon name="square" size={12} fill={other === 'solid'} stroke={2.6} />}
+              {l.name}
+            </button>
+          )
+        })}
+        {/* one line: Clear, Copy, and the style the colours are put on in */}
+        <div className="hl-tools">
+          <button className="swatch clear" onClick={clear} title={sel.words ? 'Remove the colours on these words' : 'Remove highlights here'}>
+            <Icon name="close" size={13} /> Clear
           </button>
-        ))}
-        <button className="swatch clear" onClick={clear} title={sel.words ? 'Remove the colours on these words' : 'Remove highlights here'}>
-          <Icon name="close" size={13} /> Clear
-        </button>
-        {/* beside Clear rather than on a line of its own: the pop-up is a line shorter */}
-        <button className="swatch clear" onClick={copy} title={sel.words ? 'Copy these words' : 'Copy the verses'}>
-          <Icon name={copied ? 'check' : 'copy'} size={14} /> {copied ? 'Copied' : 'Copy'}
-        </button>
+          <button className="swatch clear" onClick={copy} title={sel.words ? 'Copy these words' : 'Copy the verses'}>
+            <Icon name={copied ? 'check' : 'copy'} size={14} /> {copied ? 'Copied' : 'Copy'}
+          </button>
+          <div className="hl-style" role="group" aria-label="Highlight style">
+            <button aria-pressed={style !== 'outline'} onClick={() => updateSettings({ highlightStyle: 'solid' })} title="The colour fills the words">
+              <Icon name="square" size={13} fill /> Solid
+            </button>
+            <button aria-pressed={style === 'outline'} onClick={() => updateSettings({ highlightStyle: 'outline' })} title="A line round the words or verses">
+              <Icon name="square" size={13} stroke={2.6} /> Outline
+            </button>
+          </div>
+        </div>
       </div>
       <div className="row">
         <button className="btn small" onClick={note}>

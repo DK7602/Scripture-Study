@@ -5,7 +5,8 @@ import { applyDivineNames, COMPOUND_NAMES, FUNCTION_WORDS, tokenize, type Tok } 
 import { capsText, capsTokens } from '../lib/caps'
 import { go, openPopup, setState, setVerse, updateSettings, useStore, type Selection } from '../lib/store'
 import { helpsForChapter, placesForChapter, type VerseHelp } from '../lib/helps'
-import { hlBackground, MAX_COLOURS, verseLabels } from '../lib/highlights'
+import { hlBackground, isWords, MAX_COLOURS, styleOf, verseLabels } from '../lib/highlights'
+import { lineColor, OUTLINE_STEP, OUTLINE_WIDTH, outlinePath, outlineRuns, roundedPath, textLines, type Box, type OutlineRun } from '../lib/outline'
 import { citationsAfter, otQuotes, quoteTokens, type OtQuote } from '../lib/otquotes'
 import { membersOnlyVersions, onShared, sharedVersions } from '../lib/shared'
 import { applyRed, chapterAlign, matchWord, type ChapterAlign } from '../lib/align'
@@ -215,6 +216,44 @@ interface HlRun {
   lanes: number
 }
 
+/** Where a verse's margin bands end (see .hl-label and laneStyle). */
+function lanesEnd(lanes: number): number {
+  return lanes <= 1 ? 24 : lanes === 2 ? 30 : 42
+}
+
+/** An outline's path on the page: a box round whole verses, or a line round the words. */
+function drawOutline(root: HTMLElement, o: OutlineRun, boxed: boolean, left: number): string {
+  const base = root.getBoundingClientRect()
+  const local = (r: DOMRect): Box => ({ left: r.left - base.left, top: r.top - base.top, right: r.right - base.left, bottom: r.bottom - base.top })
+  if (boxed) {
+    const a = root.querySelector(`[data-vrow="${o.v1}"]`)
+    const z = root.querySelector(`[data-vrow="${o.v2}"]`)
+    if (!a || !z) return ''
+    const inset = o.depth * OUTLINE_STEP
+    const top = local(a.getBoundingClientRect()).top + 1.5 + inset
+    const { right, bottom } = local(z.getBoundingClientRect())
+    const [x1, x2, y2] = [left + inset, right + 8 - inset, bottom - 1.5 - inset]
+    return roundedPath([[x1, top], [x2, top], [x2, y2], [x1, y2]], 5)
+  }
+  const boxes: Box[] = []
+  for (let v = o.v1; v <= o.v2; v++) {
+    const row = root.querySelector(`[data-vrow="${v}"]`)
+    if (!row) continue
+    // whole verses in paragraphs: their numbers too
+    if (o.w1 === undefined) row.querySelectorAll('.vnum').forEach((el) => {
+      const r = local(el.getBoundingClientRect())
+      boxes.push({ ...r, left: r.left + 4 }) // (clear of the chip before it)
+    })
+    row.querySelectorAll<HTMLElement>('.vtext [data-t]').forEach((el) => {
+      const i = +el.dataset.t!
+      if (o.w1 !== undefined && ((v === o.v1 && i < o.w1) || (v === o.v2 && i > o.w2!))) return
+      if (!el.textContent?.trim()) return
+      for (const r of el.getClientRects()) boxes.push(local(r))
+    })
+  }
+  return outlinePath(textLines(boxes), (o.layers - 1 - o.depth) * OUTLINE_STEP)
+}
+
 function titleParts(title: string, name: string): [string, string] {
   const t = title || name
   const words = t.split(' ')
@@ -267,6 +306,7 @@ function BibleReader() {
     }
   }, [])
   const [runsPos, setRunsPos] = useState<{ run: HlRun; top: number; height: number }[]>([])
+  const [outlinesPos, setOutlinesPos] = useState<{ id: string; label: string; d: string }[]>([])
   const b = book(loc.book)
   const vinfo = versionInfo(settings.version)
   const [align, setAlign] = useState<ChapterAlign | null>(null)
@@ -621,10 +661,36 @@ function BibleReader() {
     return m
   }, [runs])
 
+  // outline highlights: boxes round whole verses, lines round words (or round verses run together in paragraphs)
+  const outlines = useMemo(() => outlineRuns(chapterHl, settings.version, (l) => !!labelMap[l]), [chapterHl, settings.version, labelMap])
+  const boxes = settings.layout === 'verse'
+  const outlineBoxes = useMemo(() => {
+    const left = new Map<string, number>() // each box's left side: just right of the margin's bands
+    const pad = new Map<number, { top: number; bottom: number }>() // a little more room where boxes start and end
+    let gap = 0 // the verse numbers moved over, where bands and boxes side by side need it
+    if (boxes)
+      for (const o of outlines) {
+        if (o.w1 !== undefined) continue
+        const lanes = Math.max(1, ...runs.filter((r) => r.v1 <= o.v2 && r.v2 >= o.v1).map((r) => r.lanes))
+        left.set(o.id, lanesEnd(lanes) + 2.5)
+        gap = Math.max(gap, lanesEnd(lanes) + 2.5 + o.depth * OUTLINE_STEP + 1.5 - (threeLanes ? 42 : 30))
+        const inset = o.depth * OUTLINE_STEP
+        const at = (v: number) => pad.get(v) ?? { top: 0, bottom: 0 }
+        pad.set(o.v1, { ...at(o.v1), top: Math.max(at(o.v1).top, 3 + inset) })
+        pad.set(o.v2, { ...at(o.v2), bottom: Math.max(at(o.v2).bottom, 1 + inset) })
+      }
+    return { left, pad, gap }
+  }, [outlines, runs, boxes, threeLanes])
+
   useLayoutEffect(() => {
     const measure = () => {
       const root = versesRef.current
       if (!root) return
+      setOutlinesPos((was) =>
+        outlines.length || was.length
+          ? outlines.map((o) => ({ id: o.id, label: o.label, d: drawOutline(root, o, boxes && o.w1 === undefined, outlineBoxes.left.get(o.id) ?? 0) }))
+          : was,
+      )
       const pos = runs
         .map((run) => {
           const a = root.querySelector(`[data-vrow="${run.v1}"]`) as HTMLElement | null
@@ -640,8 +706,13 @@ function BibleReader() {
     measure()
     const ro = new ResizeObserver(measure)
     if (versesRef.current) ro.observe(versesRef.current)
-    return () => ro.disconnect()
-  }, [runs, data, settings.textSize, settings.layout])
+    document.fonts?.addEventListener?.('loadingdone', measure) // the words move when their font arrives
+    return () => {
+      ro.disconnect()
+      document.fonts?.removeEventListener?.('loadingdone', measure)
+    }
+    // (everything that can move words within their lines, for the lines round them)
+  }, [runs, outlines, outlineBoxes, boxes, data, settings.textSize, settings.layout, settings.font, settings.namesOfGod, settings.capsNames, settings.marginChips, align, quotes, xref, helps, placeMap, notes, journal])
 
   const noteVerses = useMemo(() => {
     const m = new Map<number, number>()
@@ -671,7 +742,7 @@ function BibleReader() {
   else if (data.error) content = <div className="notice">Could not load {settings.version}: {data.error}</div>
   else
     content = (
-      <div ref={versesRef} className={`verses layout-${settings.layout}${threeLanes ? ' lanes-3' : ''}`} onMouseUp={onTextSelect} onTouchEnd={() => setTimeout(onTextSelect, 30)}>
+      <div ref={versesRef} className={`verses layout-${settings.layout}${threeLanes ? ' lanes-3' : ''}`} style={{ '--ol-gap': `${Math.max(0, outlineBoxes.gap)}px` } as React.CSSProperties} onMouseUp={onTextSelect} onTouchEnd={() => setTimeout(onTextSelect, 30)}>
         {runsPos.map(({ run, top, height }) => (
           <div
             key={run.id}
@@ -683,6 +754,17 @@ function BibleReader() {
             <span>{run.label.name}</span>
           </div>
         ))}
+        {outlinesPos.length > 0 && (
+          <svg className="hl-outlines" aria-hidden="true">
+            {outlinesPos.map(
+              (o) =>
+                o.d &&
+                labelMap[o.label] && (
+                  <path key={o.id} d={o.d} strokeWidth={OUTLINE_WIDTH} style={{ '--ol': lineColor(labelMap[o.label].color), '--ol-dark': labelMap[o.label].color } as React.CSSProperties} />
+                ),
+            )}
+          </svg>
+        )}
         {data.verses.map((text, i) => {
           const v = i + 1
           if (!text) return null
@@ -698,6 +780,8 @@ function BibleReader() {
               selected={selected.has(v)}
               highlights={chapterHl.filter((h) => h.v1 <= v && h.v2 >= v)}
               laneOrder={laneOrder.get(v)}
+              padTop={outlineBoxes.pad.get(v)?.top}
+              padBottom={outlineBoxes.pad.get(v)?.bottom}
               labelMap={labelMap}
               version={settings.version}
               names={settings.namesOfGod && (!!vinfo?.strongs || !!align)}
@@ -896,6 +980,8 @@ interface VerseProps {
   selected: boolean
   highlights: Highlight[]
   laneOrder?: string[] // the verse's labels in the order of their margin bands
+  padTop?: number // room for the outlines that start and end at it
+  padBottom?: number
   labelMap: Record<string, Label>
   version: string
   names: boolean
@@ -957,19 +1043,22 @@ const VerseRow = memo(function VerseRow(p: VerseProps) {
     )
   }
 
-  // the highlight colours on each token (up to three, oldest first: the line is split into bands)
+  // the solid highlights' colours on each token (up to three with its outlines, oldest first: the line is split into
+  // bands)
   const colorsOf = (tok: Tok): string[] => {
     const labs: string[] = []
+    const solid = new Set<string>()
     for (const h of p.highlights) {
-      if (!p.labelMap[h.label] || labs.includes(h.label)) continue
-      if (h.w1 !== undefined && h.version === p.version) {
-        const after = p.v > h.v1 || tok.i >= h.w1
+      if (!p.labelMap[h.label]) continue
+      if (isWords(h, p.version)) {
+        const after = p.v > h.v1 || tok.i >= h.w1!
         const before = p.v < h.v2 || tok.i <= (h.w2 ?? 9999)
         if (!(after && before)) continue
       }
-      labs.push(h.label)
+      if (!labs.includes(h.label)) labs.push(h.label)
+      if (styleOf(h) === 'solid') solid.add(h.label)
     }
-    const shown = labs.slice(Math.max(0, labs.length - MAX_COLOURS))
+    const shown = labs.slice(Math.max(0, labs.length - MAX_COLOURS)).filter((l) => solid.has(l))
     const at = (l: string) => p.laneOrder?.indexOf(l) ?? -1
     if (p.laneOrder) shown.sort((a, b) => (at(a) < 0 ? 9 : at(a)) - (at(b) < 0 ? 9 : at(b)))
     return shown.map((l) => p.labelMap[l].color)
@@ -1065,6 +1154,7 @@ const VerseRow = memo(function VerseRow(p: VerseProps) {
     <div
       className={`vrow${p.focus ? ' focus' : ''}${p.selected ? ' selected' : ''}${p.para ? ' para' : ''}`}
       data-vrow={p.v}
+      style={p.padTop || p.padBottom ? { paddingTop: p.padTop, paddingBottom: p.padBottom } : undefined}
       onClick={(e) => {
         const sel = window.getSelection()
         if (sel && !sel.isCollapsed) return

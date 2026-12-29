@@ -56,8 +56,12 @@ export interface Highlight {
   w1?: number
   w2?: number
   version?: string
+  /** a line round the words or verses; without it, the colour fills them */
+  style?: 'outline'
   created: number
 }
+
+export type HighlightStyle = 'solid' | 'outline'
 
 export interface Note {
   id: string
@@ -182,6 +186,7 @@ export interface Settings {
   layout: 'verse' | 'paragraph'
   strongsUnderline: boolean
   marginChips: boolean
+  highlightStyle: HighlightStyle // the style the next highlight is made in
   placeChips: boolean
   journalTemplate: JournalTemplateId
   journalSort: 'desc' | 'asc'

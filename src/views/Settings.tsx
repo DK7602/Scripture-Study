@@ -214,7 +214,7 @@ function LabelsEditor({ labels, counts }: { labels: { id: string; name: string; 
       <div className="section-title" style={{ marginTop: 22 }}>
         <Icon name="marker" /> Highlight Labels
       </div>
-      <p className="faint small" style={{ marginTop: 0 }}>Name your highlight colors. The name appears as a vertical title in the margin beside highlighted verses.</p>
+      <p className="faint small" style={{ marginTop: 0 }}>Name your highlight colors. The name appears as a vertical title in the margin beside highlighted verses, solid or outlined.</p>
       {labels.map((l) => (
         <div className="label-row" key={l.id}>
           <input type="color" value={l.color} onChange={(e) => saveItem('labels', { ...l, color: e.target.value })} aria-label={`Color for ${l.name}`} />

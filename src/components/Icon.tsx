@@ -35,6 +35,7 @@ const PATHS: Record<string, string> = {
   collapse: 'M6 6l6 6-6 6M12 6l6 6-6 6',
   expand: 'M18 6l-6 6 6 6M12 6l-6 6 6 6',
   sort: 'M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3',
+  square: 'M5 5h14v14H5z',
   check: 'M5 12.5 10 17l9-10',
   copy: 'M8 8h11v12H8V8zM5 16V4h11',
   globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z',

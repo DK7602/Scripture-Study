@@ -77,6 +77,7 @@ export const DEFAULT_SETTINGS: Settings = {
   layout: 'verse',
   strongsUnderline: true,
   marginChips: true,
+  highlightStyle: 'solid',
   placeChips: true,
   journalTemplate: 'oia',
   journalSort: 'desc',
