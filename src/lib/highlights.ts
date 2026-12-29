@@ -144,3 +144,23 @@ export async function trimCoveredHighlights() {
     }
   }
 }
+
+/**
+ * Verses typed in: "2-15", or several: "2-15, 18, 20-22" (a space, a full stop or "to" does for the dash, which is a
+ * page away on some phone keyboards). Past the chapter's end it stops at the last verse; null if it cannot be read.
+ */
+export function parseVerses(text: string, max: number): number[] | null {
+  const out = new Set<number>()
+  for (const part of text.split(/[,;&]/)) {
+    const t = part.trim().replace(/^v(erses?|v?\.?)?\s*/i, '')
+    if (!t) continue
+    const m = /^(\d+)(?:(?:\s*(?:[-–—./]|to)\s*|\s+)(\d+)?)?$/i.exec(t)
+    if (!m) return null
+    const a = +m[1]
+    const z = m[2] ? Math.min(+m[2], max) : a
+    if (a < 1 || a > max) return null
+    // (the end not all typed yet, "12-1" on the way to "12-15": just the first)
+    for (let v = a; v <= Math.max(a, z); v++) out.add(v)
+  }
+  return out.size ? [...out].sort((a, b) => a - b) : null
+}

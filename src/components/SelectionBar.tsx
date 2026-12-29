@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { locString } from '../lib/refs'
-import { deleteItem, getState, newId, saveItem, setState, updateSettings, useStore } from '../lib/store'
+import { deleteItem, getState, newId, saveItem, setState, setVerse, updateSettings, useStore } from '../lib/store'
 import type { Highlight, HighlightStyle } from '../lib/types'
 import { chapterText } from '../lib/providers'
 import { plainText } from '../lib/markup'
 import { Icon } from './Icon'
-import { chapterHighlights, hasLabel, MAX_COLOURS, styleField, styleOf, toggleLabel, verseLabels } from '../lib/highlights'
+import { chapterHighlights, hasLabel, MAX_COLOURS, parseVerses, styleField, styleOf, toggleLabel, verseLabels } from '../lib/highlights'
 import { lineColor } from '../lib/outline'
 import { ui } from '../lib/ui'
 
@@ -21,6 +21,32 @@ export function SelectionBar() {
   const [pos, setPos] = useState({ left: 0, top: 0 })
   const [copied, setCopied] = useState(false)
   const wasOpen = useRef(false)
+  const [typed, setTyped] = useState('') // verses typed in: "2-15"
+  const typedSel = useRef<unknown>(null) // the selection it made: once verses are tapped instead, what was typed goes
+  const [resized, setResized] = useState(0)
+
+  // the phone's keyboard opening and closing: the bar stays above it
+  useEffect(() => {
+    const on = () => setResized((n) => n + 1)
+    window.addEventListener('resize', on)
+    window.visualViewport?.addEventListener('resize', on)
+    return () => {
+      window.removeEventListener('resize', on)
+      window.visualViewport?.removeEventListener('resize', on)
+    }
+  }, [])
+  useEffect(() => {
+    if (sel !== typedSel.current) setTyped('')
+  }, [sel])
+
+  const typeVerses = (text: string) => {
+    setTyped(text)
+    const chosen = parseVerses(text, lastVerse())
+    if (!chosen || !sel) return
+    const next = { verses: chosen, x: sel.x, y: sel.y }
+    typedSel.current = next
+    setState({ selection: next })
+  }
 
   // another page, book or chapter: the verses chosen are no longer on screen, so the bar goes
   useEffect(() => {
@@ -36,7 +62,10 @@ export function SelectionBar() {
     let left = sel.x - r.width / 2
     let top = sel.y
     left = Math.max(8, Math.min(left, window.innerWidth - r.width - 8))
-    if (phone) top = window.innerHeight - r.height - 70
+    // (an iPhone's keyboard covers the page rather than shortening it)
+    const vv = window.visualViewport
+    const foot = vv && vv.offsetTop + vv.height < window.innerHeight - 120 ? vv.offsetTop + vv.height + 54 : window.innerHeight
+    if (phone) top = Math.max(8, foot - r.height - 70)
     else if (top + r.height > window.innerHeight - 8) top = Math.max(8, sel.y - r.height - 60)
     setPos({ left, top })
     if (!phone) return
@@ -48,6 +77,7 @@ export function SelectionBar() {
     const opening = !wasOpen.current
     wasOpen.current = true
     if (sel.words && !opening) return
+    if (sel === typedSel.current) return // typing a range: the page stays where it is
     const v = sel.words ? sel.words.v2 : Math.max(...sel.verses)
     const row = document.querySelector(`[data-vrow="${v}"]`)
     const box = row?.closest('.page-scroll') as HTMLElement | null
@@ -55,7 +85,7 @@ export function SelectionBar() {
       const over = row.getBoundingClientRect().bottom - (top - 12)
       if (over > 0) box.scrollBy({ top: over, behavior: 'smooth' })
     }
-  }, [sel, style, highlights]) // (its lines of labels can change with these)
+  }, [sel, style, highlights, resized]) // (its lines of labels can change with these)
   useEffect(() => {
     if (sel) return
     document.documentElement.style.removeProperty('--selbar-space')
@@ -85,6 +115,8 @@ export function SelectionBar() {
     setState({ selection: null })
   }
 
+  const badRange = !sel.words && !!typed.trim() && !parseVerses(typed, lastVerse())
+
   // highlights on exactly the words selected (in this translation), oldest first
   const onWords = () => {
     const w = sel.words!
@@ -95,6 +127,7 @@ export function SelectionBar() {
   }
 
   const highlight = async (labelId: string) => {
+    if (badRange) return // what is typed is not in this chapter: nothing coloured by mistake
     const now = Date.now()
     const version = getState().settings.version
     if (sel.words) {
@@ -168,22 +201,39 @@ export function SelectionBar() {
   const other: HighlightStyle = style === 'outline' ? 'solid' : 'outline'
 
   return (
-    <div ref={ref} className="selbar" style={{ left: pos.left, top: pos.top }} role="toolbar" aria-label="Selection actions" onMouseDown={(e) => e.preventDefault()}>
-      <div className="row" style={{ justifyContent: 'space-between' }}>
+    <div ref={ref} className="selbar" style={{ left: pos.left, top: pos.top }} role="toolbar" aria-label="Selection actions" onMouseDown={(e) => !(e.target as Element).closest('.selrange') && e.preventDefault()}>
+      <div className="row selhead">
         <strong style={{ fontFamily: 'var(--serif)', fontSize: ui(16) }}>
           {refLabel}
           {sel.words && <span className="faint small"> · selected words</span>}
         </strong>
+        <span className="selhint">
+          {sel.words ? '' : `Tap verses to add or remove${window.matchMedia?.('(pointer: fine)').matches ? ' (shift-click for a range)' : ''}. `}
+          Up to 3 colours; tap a ticked one to undo.
+        </span>
         <button className="icon-btn" style={{ width: 30, height: 30 }} onClick={done} aria-label="Close">
           <Icon name="close" size={16} />
         </button>
       </div>
-      {!sel.words ? (
-        <div className="selhint">
-          Tap other verses to add them{window.matchMedia?.('(pointer: fine)').matches ? ' (shift-click a verse number for a range)' : ''}. Up to three colours, Solid or Outline; tap a ticked one to take it off.
-        </div>
-      ) : (
-        <div className="selhint">Highlight just these words: up to three colours, Solid or Outline; tap a ticked one to take it off.</div>
+      {!sel.words && (
+        <label className="selrange">
+          Highlight verses
+          <input
+            className="input"
+            value={typed}
+            onChange={(e) => typeVerses(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return
+              e.currentTarget.blur() // the keyboard goes, and the first verse comes into view
+              showVerse(first)
+            }}
+            placeholder="2-15"
+            aria-label="Verses to highlight, such as 2-15"
+            aria-invalid={badRange}
+            autoComplete="off"
+            enterKeyHint="done"
+          />
+        </label>
       )}
       <div className="row">
         {labels.map((l) => {
@@ -235,6 +285,17 @@ export function SelectionBar() {
       </div>
     </div>
   )
+}
+
+/** The chapter's last verse, in the translation on screen. */
+function lastVerse(): number {
+  return Math.max(0, ...[...document.querySelectorAll<HTMLElement>('[data-vrow]')].map((el) => +el.dataset.vrow!))
+}
+
+function showVerse(v: number) {
+  setVerse(v)
+  // (once the keyboard has gone and the page has its height back)
+  setTimeout(() => document.querySelector(`[data-vrow="${v}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 300)
 }
 
 function range(a: number, z: number) {
